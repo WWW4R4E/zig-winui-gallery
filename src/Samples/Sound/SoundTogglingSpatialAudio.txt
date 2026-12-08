@@ -1,0 +1,2 @@
+ElementSoundPlayer.State = ElementSoundPlayerState.On;
+ElementSoundPlayer.SpatialAudioMode = ElementSpatialAudioMode.On

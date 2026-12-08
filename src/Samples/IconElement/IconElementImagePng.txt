@@ -1,0 +1,4 @@
+ctx.buttonWith(
+    ctx.imageIcon(.{ .source = "ms-appx:///Assets/SampleMedia/Slices.png" }),
+    null,
+).styled(.{ .automation_name = "ImageExample1", .width = 100 })

@@ -1,0 +1,7 @@
+// MVU has no binding Mode; the distinction is WHO writes State.
+// OneWay: only the source has textChanged; target reads State, never writes.
+const source = ctx.textBoxPayload(st.oneway.slice(), ctx.textChanged("ow-src", oneWayChanged));
+const target = ctx.textBox(st.oneway.slice(), null); // mirrors source only
+// TwoWay: BOTH boxes write the same State field, so either edits the other.
+ctx.textBoxPayload(st.twoway.slice(), ctx.textChanged("tw-src", twoWayChanged));
+ctx.textBoxPayload(st.twoway.slice(), ctx.textChanged("tw-tgt", twoWayChanged));

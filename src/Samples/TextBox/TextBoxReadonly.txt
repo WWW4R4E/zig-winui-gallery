@@ -1,0 +1,7 @@
+--- header
+A read-only TextBox with various properties set.
+--- xaml
+<TextBox AutomationProperties.Name="customized TextBox"
+        CharacterSpacing="200" FontFamily="Arial" FontSize="24"
+        FontStyle="Italic" Foreground="#5178BE"
+        IsReadOnly="True" Text="I am super excited to be here!" />

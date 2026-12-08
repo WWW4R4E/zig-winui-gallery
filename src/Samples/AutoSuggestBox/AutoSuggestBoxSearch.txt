@@ -1,0 +1,4 @@
+<AutoSuggestBox Width="300" PlaceholderText="Type a control name"
+        QueryIcon="Find" TextChanged="Control2_TextChanged"
+        SuggestionChosen="Control2_SuggestionChosen"
+        QuerySubmitted="Control2_QuerySubmitted" />

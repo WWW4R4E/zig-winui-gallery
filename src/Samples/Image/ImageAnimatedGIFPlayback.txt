@@ -1,0 +1,20 @@
+<StackPanel Spacing="12">
+    <TextBlock Text="An Image element automatically plays an animated GIF source." TextWrapping="Wrap"/>
+    <Image Height="40" HorizontalAlignment="Left" Source="/Assets/SampleMedia/animated.gif"/>
+
+    <TextBlock Text="Set AutoPlay to False to prevent the GIF from playing automatically." TextWrapping="Wrap"/>
+    <Image Height="40" HorizontalAlignment="Left">
+        <Image.Source>
+            <BitmapImage AutoPlay="False" UriSource="/Assets/SampleMedia/animated.gif"/>
+        </Image.Source>
+    </Image>
+
+    <TextBlock Text="Control playback manually using BitmapImage.Play() and Stop()." TextWrapping="Wrap"/>
+    <Image Height="40" HorizontalAlignment="Left">
+        <Image.Source>
+            <BitmapImage x:Name="ClickToPlaySource" AutoPlay="False"
+                         UriSource="/Assets/SampleMedia/animated.gif"
+                         ImageOpened="ClickToPlaySource_ImageOpened"/>
+        </Image.Source>
+    </Image>
+</StackPanel>

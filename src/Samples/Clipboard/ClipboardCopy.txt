@@ -1,0 +1,3 @@
+var package = new DataPackage();
+package.SetText("Copy this text");
+Clipboard.SetContent(package);

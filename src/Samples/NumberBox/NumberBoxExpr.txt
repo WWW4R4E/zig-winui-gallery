@@ -1,0 +1,2 @@
+<NumberBox AcceptsExpression="True" Header="Enter an expression:"
+        PlaceholderText="1 + 2^2" Value="NaN" />

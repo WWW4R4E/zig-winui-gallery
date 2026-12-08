@@ -1,0 +1,6 @@
+ctx.navigationView("anim2-nav", .{
+    .items = &.{.{ .label = "Game Settings", .tag = "animated-game-settings",
+        .icon_animated = "AnimatedSettingsVisualSource",
+        .fallback_glyph = "\u{E713}" }},
+    .is_settings_visible = false,
+});

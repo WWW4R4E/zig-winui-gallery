@@ -1,0 +1,1 @@
+ctx.rectangle(.{ .radius_x = null, .radius_y = null, .stroke_thickness = null }).styled(.{ .width = 200, .height = 200 })

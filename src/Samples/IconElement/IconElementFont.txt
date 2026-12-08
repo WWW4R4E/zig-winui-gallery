@@ -1,0 +1,4 @@
+ctx.buttonWith(
+    ctx.fontIcon(.{ .glyph = "\u{E790}", .font_size = 20 }),
+    null,
+).styled(.{ .automation_name = "ExampleButton1" })

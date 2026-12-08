@@ -1,0 +1,5 @@
+<InfoBar Title="Title" IsClosable="True" IsIconVisible="True" IsOpen="True"
+         Message="Essential app message for your users to be informed of, acknowledge, or take action on." />
+<CheckBox Content="Is Open" />
+<CheckBox Content="Is Icon Visible" />
+<CheckBox Content="Is Closable" />

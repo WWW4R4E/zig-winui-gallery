@@ -1,0 +1,1 @@
+<Button Content="Show a simple ToolTip." ToolTipService.ToolTip="Simple ToolTip"/>

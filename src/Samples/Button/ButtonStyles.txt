@@ -1,0 +1,5 @@
+--- header
+Built-in styles applied to Button.
+--- xaml
+<Button Content="Accent style button" Style="{StaticResource AccentButtonStyle}" />
+<Button Content="Subtle style button" Style="{StaticResource SubtleButtonStyle}" />

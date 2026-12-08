@@ -1,0 +1,5 @@
+<RadioButtons Header="Options:">
+    <RadioButton Content="Option 1" Checked="RadioButton_Checked"/>
+    <RadioButton Content="Option 2" Checked="RadioButton_Checked"/>
+    <RadioButton Content="Option 3" Checked="RadioButton_Checked"/>
+</RadioButtons>

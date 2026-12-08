@@ -1,0 +1,6 @@
+<CalendarView
+    SelectionMode="$(SelectionMode)"
+    IsGroupLabelVisible="$(IsGroupLabelVisible)"
+    IsOutOfScopeEnabled="$(IsOutOfScopeEnabled)"
+    Language="$(Language)"
+    CalendarIdentifier="$(CalendarIdentifier)" />

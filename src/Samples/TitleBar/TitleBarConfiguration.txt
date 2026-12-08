@@ -1,0 +1,4 @@
+--- header
+TitleBar configuration
+--- xaml
+ctx.generated(8, &.{ .{ .slot = 0, .value = .{ .text = "WinUI Gallery" } }, ... });

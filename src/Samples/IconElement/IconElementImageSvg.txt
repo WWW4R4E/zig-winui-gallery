@@ -1,0 +1,4 @@
+ctx.buttonWith(
+    ctx.imageIcon(.{ .source = "https://raw.githubusercontent.com/DiemenDesign/LibreICONS/master/svg-color/libre-camera-panorama.svg" }),
+    null,
+).styled(.{ .automation_name = "ImageExample2" })

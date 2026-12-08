@@ -1,0 +1,14 @@
+<StackPanel Orientation="Horizontal" Spacing="20" HorizontalAlignment="Center">
+    <InfoBadge x:Name="infoBadge2" Style="{StaticResource $(Style)IconInfoBadgeStyle}"
+               HorizontalAlignment="Right" />
+    <InfoBadge x:Name="infoBadge3" Style="{StaticResource $(Style)ValueInfoBadgeStyle}"
+               HorizontalAlignment="Right" Value="10" />
+    <InfoBadge x:Name="infoBadge4" Style="{StaticResource $(Style)DotInfoBadgeStyle}"
+               VerticalAlignment="Center" />
+</StackPanel>
+<ComboBox Header="Styles" SelectedValue="Attention">
+    <x:String>Attention</x:String>
+    <x:String>Informational</x:String>
+    <x:String>Success</x:String>
+    <x:String>Critical</x:String>
+</ComboBox>

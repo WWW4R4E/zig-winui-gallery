@@ -1,0 +1,6 @@
+--- header
+A Button with graphical content.
+--- xaml
+<Button x:Name="Button2" Width="50" Height="50" Click="Button_Click">
+    <Image Source="/Assets/SampleMedia/Slices.png" />
+</Button>

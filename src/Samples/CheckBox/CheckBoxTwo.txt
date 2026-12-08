@@ -1,0 +1,2 @@
+<CheckBox Content="Two-state CheckBox"
+          Checked="TwoState_Checked" Unchecked="TwoState_Unchecked" />

@@ -1,0 +1,9 @@
+const PrimaryColor: u32 = 0xFF0078D4;
+const HighlightBrush: u32 = 0xFFA94DC1;
+const BackgroundColor: u32 = 0xFFE2241A;
+
+ctx.border(child, .{}).styled(.{
+    .background = .{ .solid = PrimaryColor },
+    .corner_radius = .{ 4, 4, 4, 4 },
+    .padding = .{ 8, 8, 8, 8 },
+});

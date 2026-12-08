@@ -1,0 +1,9 @@
+<ProgressBar Width="130" Margin="10,10,0,0" VerticalAlignment="Top"
+              IsIndeterminate="True"
+              ShowError="{x:Bind ErrorRB.IsChecked.Value, Mode=OneWay}"
+              ShowPaused="{x:Bind PausedRB.IsChecked.Value, Mode=OneWay}" />
+<RadioButtons Header="Progress state">
+    <RadioButton Content="Running" IsChecked="True" />
+    <RadioButton Content="Paused" />
+    <RadioButton Content="Error" />
+</RadioButtons>

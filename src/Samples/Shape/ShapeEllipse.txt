@@ -1,0 +1,4 @@
+ctx.ellipse(.{ .stroke_thickness = s.ellipse_thick }).styled(.{
+    .fill = .{ .solid = 0xFF4682B4 }, .stroke = .{ .solid = 0xFF000000 },
+    .width = s.ellipse_w, .height = s.ellipse_h,
+})

@@ -1,0 +1,5 @@
+ctx.pathGeometryGroup(&.{
+    .{ .line_geometry = .{ .start = .{ 10, 10 }, .end = .{ 50, 30 } } },
+    .{ .ellipse_geometry = .{ .center = .{ 40, 70 }, .radius_x = s.geo_rx, .radius_y = s.geo_ry } },
+    .{ .rectangle_geometry = .{ .rect = .{ 30, 55, 100, 30 } } },
+}).styled(.{ .fill = .{ .solid = 0xFFCCCCFF }, .stroke = .{ .solid = 0xFF000000 } })

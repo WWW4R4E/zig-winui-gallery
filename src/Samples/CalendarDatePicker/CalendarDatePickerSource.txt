@@ -1,0 +1,1 @@
+<CalendarDatePicker PlaceholderText="Pick a date" Header="Calendar" />

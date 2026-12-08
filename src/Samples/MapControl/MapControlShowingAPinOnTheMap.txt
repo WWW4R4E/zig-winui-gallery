@@ -1,0 +1,1 @@
+<MapControl x:Name="map1" MapServiceToken="MapServiceToken" Height="600"/>

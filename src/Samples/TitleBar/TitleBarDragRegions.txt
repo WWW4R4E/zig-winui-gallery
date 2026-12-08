@@ -1,0 +1,4 @@
+--- header
+TitleBar drag regions
+--- xaml
+wsp.open(.plain, .{ .title = "TitleBar drag regions" });

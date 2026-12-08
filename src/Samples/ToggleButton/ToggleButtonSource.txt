@@ -1,0 +1,6 @@
+--- header
+A simple ToggleButton with text content.
+--- xaml
+<ToggleButton Content="ToggleButton"
+              IsEnabled="{x:Bind DisableToggle1.IsChecked.Value.Equals(x:False), Mode=OneWay}"
+              Checked="ToggleButton_Checked" Unchecked="ToggleButton_Unchecked" />

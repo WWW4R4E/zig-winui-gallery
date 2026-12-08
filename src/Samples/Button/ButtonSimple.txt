@@ -1,0 +1,6 @@
+--- header
+A simple Button with text content.
+--- xaml
+<Button x:Name="Button1" Content="Standard XAML button"
+        Click="Button_Click"
+        IsEnabled="{x:Bind DisableButton1.IsChecked.Value.Equals(x:False), Mode=OneWay}" />

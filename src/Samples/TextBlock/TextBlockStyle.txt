@@ -1,0 +1,4 @@
+--- header
+A TextBlock with a style applied.
+--- xaml
+<TextBlock Style="{StaticResource CustomTextBlockStyle}" Text="I am a styled TextBlock." />

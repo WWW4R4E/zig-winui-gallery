@@ -1,0 +1,4 @@
+<CheckBox Content="Select all" IsThreeState="True" />
+<CheckBox Content="Option 1" Margin="24,0,0,0" />
+<CheckBox Content="Option 2" Margin="24,0,0,0" IsChecked="True" />
+<CheckBox Content="Option 3" Margin="24,0,0,0" />

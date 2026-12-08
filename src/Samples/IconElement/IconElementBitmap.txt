@@ -1,0 +1,2 @@
+ctx.bitmapIcon(.{ .uri_source = "ms-appx:///Assets/SampleMedia/Slices.png", .show_as_monochrome = s.icon_monochrome })
+    .styled(.{ .width = 50, .height = 50, .h_align = .left })

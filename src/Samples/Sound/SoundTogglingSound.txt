@@ -1,0 +1,2 @@
+ElementSoundPlayer.State = ElementSoundPlayerState.Off;
+ElementSoundPlayer.State = ElementSoundPlayerState.On;

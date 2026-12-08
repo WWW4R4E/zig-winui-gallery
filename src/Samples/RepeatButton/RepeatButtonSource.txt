@@ -1,0 +1,3 @@
+<RepeatButton Content="Click and hold"
+              IsEnabled="{x:Bind DisableControl1.IsChecked.Value.Equals(x:False), Mode=OneWay}"
+              Click="RepeatButton_Click" />

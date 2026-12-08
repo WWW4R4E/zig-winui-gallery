@@ -1,0 +1,5 @@
+<PipsPager
+    Orientation="$(Orientation)"
+    PreviousButtonVisibility="$(PrevButton)"
+    NextButtonVisibility="$(NextButton)"
+    WrapMode="$(WrapMode)" />

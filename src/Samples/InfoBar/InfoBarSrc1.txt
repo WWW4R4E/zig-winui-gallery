@@ -1,0 +1,10 @@
+<InfoBar Title="Title" IsOpen="True"
+         Message="Essential app message for your users to be informed of, acknowledge, or take action on."
+         Severity="Informational" />
+<CheckBox Content="Is Open" IsChecked="{x:Bind TestInfoBar1.IsOpen, Mode=TwoWay}" />
+<ComboBox Header="Severity" SelectedValue="Informational">
+    <x:String>Informational</x:String>
+    <x:String>Success</x:String>
+    <x:String>Warning</x:String>
+    <x:String>Error</x:String>
+</ComboBox>

@@ -1,0 +1,2 @@
+<RatingControl AutomationProperties.Name="Simple RatingControl" IsClearEnabled="$(IsClearEnabled)"
+    IsReadOnly="$(IsReadOnly)" Caption="$(Caption)"/>

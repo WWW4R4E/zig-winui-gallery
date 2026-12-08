@@ -1,0 +1,6 @@
+ctx.text("This style is applied automatically!").styled(.{
+    .font_size = 16,
+    .font_family = "Consolas",
+    .font_weight = 700,
+})
+ctx.text("No need to set a key.").styled(implicit_text_style)

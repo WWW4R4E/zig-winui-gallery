@@ -1,0 +1,21 @@
+--- header
+Basic, non-interactive items laid out by ItemsRepeater
+--- xaml
+<!-- The ItemsRepeater and ScrollViewer used: -->
+<ScrollViewer HorizontalScrollBarVisibility="Auto"
+              HorizontalScrollMode="Auto"
+              IsVerticalScrollChainingEnabled="False"
+              MaxHeight="500">
+    <ItemsRepeater
+               ItemsSource="{x:Bind BarItems}"
+               Layout="{StaticResource $(Layout)}"
+               ItemTemplate="{StaticResource $(ElementGenerator)}" />
+</ScrollViewer>
+
+<!-- The Layout specifications used: -->
+
+$(SampleCodeLayout)
+
+<!-- The DataTemplate used: $(ElementGenerator)-->
+
+$(SampleCodeDT)

@@ -1,0 +1,3 @@
+<InfoBadge x:Name="DynamicInfoBadge" HorizontalAlignment="Center" />
+<NumberBox x:Name="ValueNumberBox" Header="InfoBadge Value" Value="1" Minimum="-1"
+           SpinButtonPlacementMode="Inline" ValueChanged="ValueNumberBox_ValueChanged" />

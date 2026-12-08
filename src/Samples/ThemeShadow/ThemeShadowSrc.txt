@@ -1,0 +1,14 @@
+--- header
+ThemeShadow applied to a Border
+--- xaml
+// Grid Padding=36 > ShadowCastGrid + Border 200x200
+ctx.themeShadowAttach(
+    ctx.border(ctx.text(""), .{}).styled(.{
+        .width = 200,
+        .height = 200,
+        .background = .{ .theme = Theme.card_background },
+        .corner_radius_ref = Theme.ref("OverlayCornerRadius"),
+    }),
+    .{ .receivers = &.{receiver}, .translation = z },
+)
+// Options Slider drives .translation

@@ -1,0 +1,5 @@
+--- header
+Wrapping Buttons with large content
+--- xaml
+<Button HorizontalAlignment="Stretch">This is some text that is too long and will get cut off</Button>
+<Button MaxWidth="240"><TextBlock Text="...without wrapping" TextWrapping="WrapWholeWords" /></Button>

@@ -1,0 +1,6 @@
+const dark = s.theme_dark;
+const bg: u32 = if (dark) 0xFF333333 else 0xFFEEEEEE;
+const fg: u32 = if (dark) 0xFFEEEEEE else 0xFF333333;
+const label = if (dark) "Dark theme" else "Light theme";
+const image = if (dark) "SampleMedia/Dark_Image.png" else "SampleMedia/Light_Image.png";
+ctx.image(ctx.fmt("{s}{s}", .{ s.assets_base, image }));

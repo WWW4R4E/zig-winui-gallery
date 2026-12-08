@@ -1,0 +1,7 @@
+<Image Source="/Assets/SampleMedia/cliff.jpg" Width="400" Height="266">
+    <ToolTipService.ToolTip>
+        <ToolTip PlacementRect="0,0,400,266"
+                 AutomationProperties.FullDescription="Non-occluding tooltip"
+                 Content="Non-occluding information." Placement="Right" />
+    </ToolTipService.ToolTip>
+</Image>

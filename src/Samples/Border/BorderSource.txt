@@ -1,0 +1,3 @@
+<Border BorderThickness="$(BorderThickness)" BorderBrush="$(BorderBrush)" Background="$(Background)">
+    <TextBlock Text="Text inside a border" FontSize="18" Foreground="Black" />
+</Border>

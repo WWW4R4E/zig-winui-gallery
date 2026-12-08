@@ -1,0 +1,3 @@
+<AutoSuggestBox Width="300" AutomationProperties.Name="Basic AutoSuggestBox"
+        TextChanged="AutoSuggestBox_TextChanged"
+        SuggestionChosen="AutoSuggestBox_SuggestionChosen" />

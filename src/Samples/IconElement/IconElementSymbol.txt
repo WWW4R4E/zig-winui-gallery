@@ -1,0 +1,4 @@
+ctx.buttonWith(ctx.vstack(4, &.{
+    ctx.symbolIcon(.{ .symbol = Gen.Symbol.accept }),
+    ctx.text("Accept"),
+}), null).styled(.{ .automation_name = "AcceptButton" })

@@ -1,0 +1,2 @@
+<NumberBox Header="Enter an integer:" LargeChange="100"
+        SmallChange="10" SpinButtonPlacementMode="Compact" Value="10" />

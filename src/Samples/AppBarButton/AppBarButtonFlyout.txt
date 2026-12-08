@@ -1,0 +1,10 @@
+<AppBarButton
+    AllowFocusOnInteraction="True"
+    Icon="Edit"
+    Label="Edit">
+    <AppBarButton.Flyout>
+        <Flyout>
+            <TextBox MinWidth="240" PlaceholderText="Input text here" />
+        </Flyout>
+    </AppBarButton.Flyout>
+</AppBarButton>

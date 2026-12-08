@@ -1,0 +1,7 @@
+const frozen = ctx.border(ctx.text("StaticResource …"), .{}).styled(.{
+    .background = .{ .theme = Theme.solid_background },
+    .requested_theme = st.initial_theme,
+});
+const themed = ctx.border(ctx.text("ThemeResource …"), .{}).styled(.{
+    .background = .{ .theme = Theme.solid_background },
+});

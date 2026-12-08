@@ -1,0 +1,7 @@
+--- header
+A multi-line TextBox with spell checking and custom selection highlight color.
+--- xaml
+<TextBox MinWidth="400" AcceptsReturn="True"
+        AutomationProperties.Name="multi-line TextBox"
+        IsSpellCheckEnabled="True" SelectionHighlightColor="Green"
+        TextWrapping="Wrap" />

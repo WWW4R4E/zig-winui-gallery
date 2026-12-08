@@ -1,0 +1,6 @@
+<!-- Mica -->
+<Window.SystemBackdrop><MicaBackdrop /></Window.SystemBackdrop>
+<!-- Mica Alt -->
+<Window.SystemBackdrop><MicaBackdrop Kind="BaseAlt" /></Window.SystemBackdrop>
+<!-- Desktop Acrylic -->
+<Window.SystemBackdrop><DesktopAcrylicBackdrop /></Window.SystemBackdrop>

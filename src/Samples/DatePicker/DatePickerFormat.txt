@@ -1,0 +1,4 @@
+<StackPanel Orientation="Horizontal">
+    <DatePicker DayFormat="{day.integer} ({dayofweek.abbreviated})" YearVisible="False" />
+    <TextBlock Style="{StaticResource BodyTextBlockStyle}" />
+</StackPanel>

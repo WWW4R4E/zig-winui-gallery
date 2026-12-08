@@ -1,0 +1,6 @@
+--- header
+A selectable TextBlock
+--- xaml
+<TextBlock IsTextSelectionEnabled="{x:Bind SelectionEnabledSwitch.IsOn, Mode=OneWay}"
+        SelectionHighlightColor="DarkOrange"
+        Text="I am a selectable TextBlock with custom SelectionHighlightColor." />

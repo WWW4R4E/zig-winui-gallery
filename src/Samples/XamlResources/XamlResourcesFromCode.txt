@@ -1,0 +1,8 @@
+const on_accent = Theme.ref("TextOnAccentFillColorPrimaryBrush");
+ctx.border(ctx.text("A one-time resource lookup …"), .{}).styled(.{
+    .background = .{ .theme = Theme.accent },
+    .requested_theme = st.initial_theme,
+});
+ctx.border(ctx.text("SetThemeResourceBinding updates …"), .{}).styled(.{
+    .background = .{ .theme = Theme.accent },
+});

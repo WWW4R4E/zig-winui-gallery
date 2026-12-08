@@ -1,0 +1,5 @@
+--- header
+Path
+--- xaml
+ctx.path(.{ .data = "M 10,100 C 100,25 300,250 400,75 H 200" })
+    .styled(.{ .stroke = .{ .solid = 0xFFB8860B } })

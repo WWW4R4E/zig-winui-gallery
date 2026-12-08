@@ -1,0 +1,22 @@
+
+        <AppBarButton Icon="Add" Label="Button 1">
+            <AppBarButton.KeyboardAccelerators>
+                    <KeyboardAccelerator Modifiers="Control" Key="N" />
+            </AppBarButton.KeyboardAccelerators>
+        </AppBarButton>
+        <AppBarButton Icon="Delete" Label="Button 2">
+            <AppBarButton.KeyboardAccelerators>
+                    <KeyboardAccelerator Key="Delete" />
+            </AppBarButton.KeyboardAccelerators>
+        </AppBarButton>
+        <AppBarSeparator />
+        <AppBarButton Icon="FontDecrease" Label="Button 3">
+            <AppBarButton.KeyboardAccelerators>
+                    <KeyboardAccelerator Modifiers="Control" Key="Subtract" />
+            </AppBarButton.KeyboardAccelerators>
+        </AppBarButton>
+        <AppBarButton Icon="FontIncrease" Label="Button 4">
+            <AppBarButton.KeyboardAccelerators>
+                    <KeyboardAccelerator Modifiers="Control" Key="Add" />
+            </AppBarButton.KeyboardAccelerators>
+        </AppBarButton>

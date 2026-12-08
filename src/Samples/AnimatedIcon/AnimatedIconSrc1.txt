@@ -1,0 +1,6 @@
+ctx.animatedIcon(.{
+    .source = kind,
+    .fallback_icon_source = "AnimatedFindVisualSource",
+    .mirrored_when_right_to_left = false,
+})
+ctx.buttonWith(content, null)

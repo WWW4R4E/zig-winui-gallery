@@ -1,0 +1,6 @@
+--- header
+A TextBlock with various properties set.
+--- xaml
+<TextBlock CharacterSpacing="200" FontFamily="Arial" FontSize="24"
+        FontStyle="Italic" Foreground="CornflowerBlue"
+        Text="I am super excited to be here!" TextWrapping="WrapWholeWords" />

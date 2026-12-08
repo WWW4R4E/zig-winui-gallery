@@ -1,0 +1,1 @@
+<Slider AutomationProperties.Name="Simple example" Width="200"/>

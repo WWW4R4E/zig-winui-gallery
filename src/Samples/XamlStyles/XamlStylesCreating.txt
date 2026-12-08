@@ -1,0 +1,11 @@
+ctx.button("Default style", null)
+ctx.button("Custom style", null).styled(.{
+    .apply_style = "ButtonRevealStyle",
+    .background = .{ .theme = Theme.ref("AccentAcrylicBackgroundFillColorDefaultBrush") },
+    .min_width = 200,
+})
+ctx.button("Custom style with overridden background", null).styled(.{
+    .apply_style = "ButtonRevealStyle",
+    .background = .{ .theme = Theme.system_critical_background },
+    .min_width = 200,
+})

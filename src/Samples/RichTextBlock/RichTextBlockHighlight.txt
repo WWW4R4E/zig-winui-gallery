@@ -1,0 +1,6 @@
+<RichTextBlock SelectionHighlightColor="Green">
+    <Paragraph>RichTextBlock provides a rich text display container that supports
+        <Run FontStyle="Italic" FontWeight="Bold">formatted text</Run>,
+        <Hyperlink NavigateUri="...">hyperlinks</Hyperlink>, inline images, and other rich content.</Paragraph>
+    <Paragraph>RichTextBlock also supports a built-in overflow model.</Paragraph>
+</RichTextBlock>

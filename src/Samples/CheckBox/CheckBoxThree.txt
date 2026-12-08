@@ -1,0 +1,3 @@
+<CheckBox Content="Three-state CheckBox" IsThreeState="True"
+          Checked="ThreeState_Checked" Unchecked="ThreeState_Unchecked"
+          Indeterminate="ThreeState_Indeterminate" />

@@ -1,0 +1,12 @@
+<InfoBar Title="Title" IsOpen="True" Message="$(DisplayMessage)">
+    $(DisplayButton)
+</InfoBar>
+<ComboBox Header="Message Length" SelectedIndex="1">
+    <ComboBoxItem Content="Short" />
+    <ComboBoxItem Content="Long" />
+</ComboBox>
+<ComboBox Header="Action Button" SelectedIndex="0">
+    <ComboBoxItem Content="None" />
+    <ComboBoxItem Content="Button" />
+    <ComboBoxItem Content="Hyperlink" />
+</ComboBox>

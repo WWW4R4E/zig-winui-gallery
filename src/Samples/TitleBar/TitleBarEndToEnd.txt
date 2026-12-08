@@ -1,0 +1,4 @@
+--- header
+End to end TitleBar sample
+--- xaml
+wsp.open(.plain, .{ .extended = true, .tall = ... });

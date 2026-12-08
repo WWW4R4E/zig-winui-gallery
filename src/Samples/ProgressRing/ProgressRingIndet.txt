@@ -1,0 +1,10 @@
+<ProgressRing x:Name="ProgressRing1" Width="60" Height="60" Margin="10,10,0,0"
+               VerticalAlignment="Top" AutomationProperties.Name="Progress image"
+               IsActive="{x:Bind ProgressToggle.IsOn, Mode=OneWay}" />
+<ToggleSwitch x:Name="ProgressToggle" Header="Progress Options" IsOn="True"
+               OffContent="Do work" OnContent="Working" />
+<ComboBox x:Name="BackgroundComboBox1" Header="Background color"
+           PlaceholderText="Pick a color" Width="200">
+    <x:String>Transparent</x:String>
+    <x:String>LightGray</x:String>
+</ComboBox>
