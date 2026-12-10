@@ -10,11 +10,15 @@ pub const Props = @import("../../page_components.zig").Props;
 pub const State = struct {
     send: *const fn (model.Msg) void,
     cb_secondary: bool = false,
+    cb_open: bool = false,
+    cb_sticky: bool = false,
 };
 
 pub const Msg = union(enum) {
-    cb_secondary_toggle,
-    cb_click,
+    cb_secondary_add,
+    cb_secondary_remove,
+    cb_open,
+    cb_close,
     root: model.Msg,
 };
 
@@ -28,8 +32,16 @@ pub fn create(p: Props, _: *anyopaque) !State {
 
 pub fn update(st: *State, m: Msg, _: *anyopaque) void {
     switch (m) {
-        .cb_secondary_toggle => st.cb_secondary = !st.cb_secondary,
-        .cb_click => {},
+        .cb_secondary_add => st.cb_secondary = true,
+        .cb_secondary_remove => st.cb_secondary = false,
+        .cb_open => {
+            st.cb_open = true;
+            st.cb_sticky = true;
+        },
+        .cb_close => {
+            st.cb_open = false;
+            st.cb_sticky = false;
+        },
         .root => |rm| st.send(rm),
     }
 }
@@ -60,8 +72,8 @@ fn replaceAll(a: std.mem.Allocator, input: []const u8, needle: []const u8, repla
 }
 
 fn resolvedSource(a: std.mem.Allocator, st: *const State) []const u8 {
-    var text = replaceAll(a, src_template, "$(IsOpen)", "False");
-    text = replaceAll(a, text, "$(IsSticky)", "");
+    var text = replaceAll(a, src_template, "$(IsOpen)", if (st.cb_open) "True" else "False");
+    text = replaceAll(a, text, "$(IsSticky)", if (st.cb_sticky) " IsSticky=\"True\" " else "");
     text = replaceAll(a, text, "$(MultipleButtonsSecondaryCommands)", if (st.cb_secondary) multiple_buttons_secondary else "");
     return text;
 }
@@ -102,9 +114,10 @@ pub fn view(st: *const State, p: Props, ctx: *zw.ui.component.ViewCtx(Msg)) View
     const bar = ctx.commandBar(.{
         .items = specs.items,
         .default_label_position = .right,
-        .is_open = false,
+        .is_open = st.cb_open,
+        .is_sticky = st.cb_sticky,
         .is_dynamic_overflow_enabled = true,
-    }).styled(.{ .width = 440, .background = .{ .solid = 0x00FFFFFF } });
+    }).styled(.{ .background = .{ .solid = 0x00FFFFFF } });
 
     const example = ctx.vstack(0, &.{
         bar,
@@ -113,11 +126,11 @@ pub fn view(st: *const State, p: Props, ctx: *zw.ui.component.ViewCtx(Msg)) View
 
     const options = ctx.vstack(0, &.{
         ctx.text("Show or hide"),
-        ctx.button("Open command bar", .cb_click).styled(.{ .margin = .{ 0, 12, 0, 0 } }),
-        ctx.button("Close command bar", .cb_click).styled(.{ .margin = .{ 0, 12, 0, 0 } }),
+        ctx.button("Open command bar", .cb_open).styled(.{ .margin = .{ 0, 12, 0, 0 } }),
+        ctx.button("Close command bar", .cb_close).styled(.{ .margin = .{ 0, 12, 0, 0 } }),
         ctx.text("Modify content").styled(.{ .margin = .{ 0, 16, 0, 0 } }),
-        ctx.button("Add secondary commands", .cb_secondary_toggle).styled(.{ .margin = .{ 0, 12, 0, 0 } }),
-        ctx.button("Remove secondary commands", .cb_secondary_toggle).styled(.{ .margin = .{ 0, 12, 0, 0 } }),
+        ctx.button("Add secondary commands", .cb_secondary_add).styled(.{ .margin = .{ 0, 12, 0, 0 } }),
+        ctx.button("Remove secondary commands", .cb_secondary_remove).styled(.{ .margin = .{ 0, 12, 0, 0 } }),
     });
 
     const cards = a.alloc(View, 1) catch return model.pageAs(Msg, ctx, s, "", "", &.{}, wrap);

@@ -1,6 +1,7 @@
 const std = @import("std");
 
 const zw = @import("zig_winui_reactor");
+const sample_def = @import("../../sample_def.zig");
 const ir = zw.ui.ir;
 
 const ce = @import("../../control_example.zig");
@@ -96,11 +97,11 @@ pub fn view(st: *const State, p: Props, ctx: *zw.ui.component.ViewCtx(Msg)) View
     });
     const options = ctx.vstack(0, &.{ clear_check, hint, readonly_check }).styled(.{ .width = 220 });
     cards[0] = ce.renderAs(Msg, ctx, .{
-        .header = "A simple RatingControl",
+        .header = sample_def.section(source_simple, "header"),
         .example = ctx.vstack(0, &.{rating}).styled(.{ .v_align = .top }),
         .output = output,
         .options = options,
-        .source = source_simple,
+        .source = sample_def.section(source_simple, "xaml"),
         .source_open = s.source_open,
     }, wrap);
 
@@ -117,10 +118,10 @@ pub fn view(st: *const State, p: Props, ctx: *zw.ui.component.ViewCtx(Msg)) View
         .header = "PlaceholderValue",
     });
     cards[1] = ce.renderAs(Msg, ctx, .{
-        .header = "PlaceholderValue of RatingControl",
+        .header = sample_def.section(source_placeholder, "header"),
         .example = ph,
         .options = ctx.vstack(0, &.{slider}).styled(.{ .width = 220 }),
-        .source = source_placeholder,
+        .source = sample_def.section(source_placeholder, "xaml"),
         .source_open = s.source_open,
     }, wrap);
 

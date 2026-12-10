@@ -1,3 +1,6 @@
+--- header
+A FlipView showing bound data with a data template.
+--- xaml
 <FlipView MaxWidth="400" Height="180" BorderBrush="Black" BorderThickness="1"
           AutomationProperties.AutomationControlType="List"
           AutomationProperties.LocalizedControlType="list"

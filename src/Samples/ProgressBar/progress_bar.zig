@@ -1,4 +1,5 @@
 const zw = @import("zig_winui_reactor");
+const sample_def = @import("../../sample_def.zig");
 
 const ce = @import("../../control_example.zig");
 const model = @import("../../model.zig");
@@ -96,16 +97,16 @@ pub fn view(st: *const State, p: Props, ctx: *zw.ui.component.ViewCtx(Msg)) View
 
     const cards = a.alloc(View, 2) catch return model.pageAs(Msg, ctx, s, "", "", &.{}, wrap);
     cards[0] = ce.renderAs(Msg, ctx, .{
-        .header = "An indeterminate progress bar.",
+        .header = sample_def.section(src_indet, "header"),
         .example = indet,
         .options = indet_options,
-        .source = src_indet,
+        .source = sample_def.section(src_indet, "xaml"),
         .source_open = s.source_open,
     }, wrap);
     cards[1] = ce.renderAs(Msg, ctx, .{
-        .header = "A determinate progress bar.",
+        .header = sample_def.section(src_det, "header"),
         .example = det,
-        .source = src_det,
+        .source = sample_def.section(src_det, "xaml"),
         .source_open = s.source_open,
     }, wrap);
     return model.pageAs(Msg, ctx, s, "ProgressBar", "The ProgressBar has two different visual representations:\nIndeterminate - shows that a task is ongoing, but doesn't block user interaction.\nDeterminate - shows how much progress has been made on a known amount of work.", cards, wrap);

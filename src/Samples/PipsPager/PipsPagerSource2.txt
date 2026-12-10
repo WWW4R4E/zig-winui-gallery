@@ -1,3 +1,6 @@
+--- header
+PipsPager with options to change its orientation, button visibility, and wrap mode.
+--- xaml
 <PipsPager
     Orientation="$(Orientation)"
     PreviousButtonVisibility="$(PrevButton)"

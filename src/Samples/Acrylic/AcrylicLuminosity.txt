@@ -1,3 +1,6 @@
+--- header
+Luminosity with in-app Acrylic.
+--- xaml
 <Rectangle Fill="{ThemeResource CustomAcrylicInAppLuminosity}" />
 
 <ResourceDictionary x:Key="Default">

@@ -1,3 +1,6 @@
+--- header
+A closable InfoBar with a long or short message and various buttons
+--- xaml
 <InfoBar Title="Title" IsOpen="True" Message="$(DisplayMessage)">
     $(DisplayButton)
 </InfoBar>

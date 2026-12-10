@@ -1,3 +1,6 @@
+--- header
+A ImageIcon using a SVG image in a button
+--- xaml
 ctx.buttonWith(
     ctx.imageIcon(.{ .source = "https://raw.githubusercontent.com/DiemenDesign/LibreICONS/master/svg-color/libre-camera-panorama.svg" }),
     null,

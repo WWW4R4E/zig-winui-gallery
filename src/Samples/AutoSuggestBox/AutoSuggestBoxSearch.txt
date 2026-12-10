@@ -1,3 +1,6 @@
+--- header
+An AutoSuggestBox that provides a SearchBox experience
+--- xaml
 <AutoSuggestBox Width="300" PlaceholderText="Type a control name"
         QueryIcon="Find" TextChanged="Control2_TextChanged"
         SuggestionChosen="Control2_SuggestionChosen"

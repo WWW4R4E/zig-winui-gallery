@@ -1,3 +1,6 @@
+--- header
+An indeterminate progress bar.
+--- xaml
 <ProgressBar Width="130" Margin="10,10,0,0" VerticalAlignment="Top"
               IsIndeterminate="True"
               ShowError="{x:Bind ErrorRB.IsChecked.Value, Mode=OneWay}"

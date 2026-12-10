@@ -1,3 +1,6 @@
+--- header
+An AppBarButton with a MenuFlyout.
+--- xaml
 <AppBarButton Icon="Sort" IsCompact="True" ToolTipService.ToolTip="Sort" AutomationProperties.Name="Sort">
     <AppBarButton.Flyout>
         <MenuFlyout>

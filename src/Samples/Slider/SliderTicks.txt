@@ -1,3 +1,6 @@
+--- header
+A Slider with tick marks.
+--- xaml
 <Slider
      AutomationProperties.Name="Example with ticks"
      TickFrequency="20"

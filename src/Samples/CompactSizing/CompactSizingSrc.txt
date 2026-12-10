@@ -1,3 +1,6 @@
+--- header
+Compact Sizing for controls
+--- xaml
 ctx.textBoxConfig(.{ .text = value, .header = header, .on_text_changed = ctx.textChanged("key", maker) })
 ctx.radioButtonsWithHeader(&.{ "Standard", "Compact" }, mode, null,
     "Fluent Standard and Compact Sizing", onChanged)

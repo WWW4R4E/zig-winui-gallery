@@ -1,3 +1,6 @@
+--- header
+Content inside of a Viewbox.
+--- xaml
 <Viewbox Height="$(Size)" Width="$(Size)" Stretch="$(Stretch)" StretchDirection="$(StretchDirection)">
     <Border BorderBrush="Gray" BorderThickness="15">
         <StackPanel Background="DarkGray">

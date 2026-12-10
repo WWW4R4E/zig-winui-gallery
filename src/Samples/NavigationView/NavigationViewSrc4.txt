@@ -1,3 +1,6 @@
+--- header
+Tying selection and focus - Tabs
+--- xaml
 <NavigationView x:Name="nvSample" PaneDisplayMode="Top"
     SelectionFollowsFocus="Enabled" IsBackButtonVisible="Collapsed">
     <NavigationView.MenuItems>

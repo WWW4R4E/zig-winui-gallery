@@ -1,3 +1,6 @@
+--- header
+Custom Swipe in a ListView
+--- xaml
 <ListView x:Name="lv" Width="400" Height="300" Margin="12">
     <ListView.Resources>
         <FontIconSource x:Key="ReplyAllIcon" Glyph="&#xE8C2;"/>

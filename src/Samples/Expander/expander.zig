@@ -1,4 +1,5 @@
 const zw = @import("zig_winui_reactor");
+const sample_def = @import("../../sample_def.zig");
 
 const ce = @import("../../control_example.zig");
 const model = @import("../../model.zig");
@@ -65,16 +66,16 @@ pub fn view(st: *const State, p: Props, ctx: *zw.ui.component.ViewCtx(Msg)) View
 
     const cards = a.alloc(View, 2) catch return model.pageAs(Msg, ctx, s, "", "", &.{}, wrap);
     cards[0] = ce.renderAs(Msg, ctx, .{
-        .header = "An Expander with text in the header and content areas",
+        .header = sample_def.section(source_text, "header"),
         .example = exp1,
         .options = dir_combo,
-        .source = source_text,
+        .source = sample_def.section(source_text, "xaml"),
         .source_open = s.source_open,
     }, wrap);
     cards[1] = ce.renderAs(Msg, ctx, .{
-        .header = "Modifying Expanders content alignment",
+        .header = sample_def.section(source_align, "header"),
         .example = exp2,
-        .source = source_align,
+        .source = sample_def.section(source_align, "xaml"),
         .source_open = s.source_open,
     }, wrap);
     return model.pageAs(Msg, ctx, s, "Expander", "The Expander has a header and can expand to show a body with more content. Use an Expander when some content is only relevant some of the time (for example to read more information or access additional options for an item).", cards, wrap);

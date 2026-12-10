@@ -1,6 +1,7 @@
 const std = @import("std");
 
 const zw = @import("zig_winui_reactor");
+const sample_def = @import("../../sample_def.zig");
 const radial = zw.ui.brush_bridge;
 const RefSlot = zw.ui.ir.RefSlot;
 const hooks = zw.ui.hooks;
@@ -180,10 +181,10 @@ pub fn view(st: *const State, p: Props, ctx: *zw.ui.component.ViewCtx(Msg)) View
 
     return model.pageAs(Msg, ctx, s, "RadialGradientBrush", "Paints an area with a radial gradient. A center point defines the beginning of the gradient, and a radius defines the end point of the gradient.", &.{
         ce.renderAs(Msg, ctx, .{
-            .header = "RadialGradientBrush Sample",
+            .header = sample_def.section(src, "header"),
             .example = example,
             .options = options,
-            .source = src,
+            .source = sample_def.section(src, "xaml"),
             .source_open = s.source_open,
         }, wrap),
     }, wrap);

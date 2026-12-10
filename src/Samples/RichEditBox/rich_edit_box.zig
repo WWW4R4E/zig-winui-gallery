@@ -1,15 +1,20 @@
 const std = @import("std");
 
 const zw = @import("zig_winui_reactor");
+const sample_def = @import("../../sample_def.zig");
 const RefSlot = zw.ui.ir.RefSlot;
 const format_bridge = zw.ui.adapter.rich_edit_format;
 
 const ce = @import("../../control_example.zig");
 const model = @import("../../model.zig");
 const View = model.View;
+const Theme = model.Theme;
+const sample_code_presenter = @import("../../sample_code_presenter.zig");
+const theme_switch = @import("../../theme_switch.zig");
 pub const Props = @import("../../page_components.zig").Props;
 const ri = @import("../../rich_inline.zig");
 const rich = @import("../../SampleSupport/gallery_1to1_rich.zig");
+const mathml_format = @import("../../SampleSupport/mathml_format.zig");
 
 pub const State = struct {
     send: *const fn (model.Msg) void,
@@ -48,9 +53,15 @@ pub fn update(st: *State, m: Msg, _: *anyopaque) void {
             st.math_code = if (v.len == 0)
                 "<!-- No MathML content -->"
             else
-                std.heap.page_allocator.dupe(u8, v) catch "<!-- No MathML content -->";
+                mathml_format.format(std.heap.page_allocator, v) catch
+                    (std.heap.page_allocator.dupe(u8, v) catch "<!-- No MathML content -->");
         },
-        .set_formula => st.math_formula = model.reb_sample_formula,
+        .set_formula => {
+            st.math_formula = if (theme_switch.isDark())
+                std.mem.replaceOwned(u8, std.heap.page_allocator, model.reb_sample_formula, "mathcolor=\"#000000\"", "mathcolor=\"#FFFFFF\"") catch model.reb_sample_formula
+            else
+                model.reb_sample_formula;
+        },
         .bold => st.bold_tick +%= 1,
         .italic => st.italic_tick +%= 1,
         .color_set => |c| {
@@ -142,19 +153,6 @@ fn editWithText(ctx: anytype, key: []const u8, text: []const u8, child: View) Vi
     ec.value.text = text;
     ctx.useEffect(fx_key, 0, @ptrCast(&ec.value), runPresetText, null);
     return ctx.ref(child, slot);
-}
-
-fn withMath(ctx: anytype, v: View, mathml: ?[]const u8) View {
-    if (v != .generated) return v;
-    const old = v.generated.props;
-    const extra: usize = if (mathml == null) 1 else 2;
-    const props = ctx.arena.allocator().alloc(zw.ui.view.GeneratedProp, old.len + extra) catch return v;
-    @memcpy(props[0..old.len], old);
-    props[old.len] = .{ .slot = 25, .value = .{ .flag = 1 } };
-    if (mathml) |m| props[old.len + 1] = .{ .slot = 26, .value = .{ .text = m } };
-    var out = v;
-    out.generated.props = props;
-    return out;
 }
 
 fn mathChanged(_: model.PayloadSink, sender: ?*anyopaque) Msg {
@@ -298,7 +296,7 @@ pub fn view(st: *const State, p: Props, ctx: *zw.ui.component.ViewCtx(Msg)) View
     const custom_editor = ctx.vstack(8, &.{ toolbar, editor, find_row });
 
     const math_intro = rich.block(ctx, "reb-math-intro", &math_paras, null);
-    const math_editor = withMath(ctx, ctx.richEditBox(.{}), null).styled(.{
+    const math_editor = ctx.richEditBox(.{ .math_mode = 1 }).styled(.{
         .width = 724,
         .height = 80,
         .font_size = 16,
@@ -307,47 +305,59 @@ pub fn view(st: *const State, p: Props, ctx: *zw.ui.component.ViewCtx(Msg)) View
     const math_example = ctx.vstack(8, &.{ math_intro, math_editor });
 
     const mathml_intro = rich.block(ctx, "reb-mathml-intro", &mathml_paras, null);
-    const mathml_editor = withMath(ctx, ctx.richEditBox(.{
+    const mathml_editor = ctx.richEditBox(.{
+        .math_mode = 1,
+        .math = st.math_formula,
         .on_text_changed = ctx.payloadClick("reb-mathml-text", mathChanged),
-    }), st.math_formula).styled(.{ .width = 724, .height = 80, .font_size = 16, .h_align = .left });
-    const mathml_label = ctx.text("MathML Code").styled(.{ .font_weight = 600 });
-    const mathml_code = ctx.text(st.math_code).styled(.{
-        .font_family = "Consolas, Cascadia Code",
+    }).styled(.{ .width = 724, .height = 80, .font_size = 16, .h_align = .left });
+    const mathml_label = ctx.text("MathML Code").styled(.{
+        .font_weight = 600,
+        .margin = .{ 0, 0, 0, -8 },
     });
+    const mathml_code = sample_code_presenter.presenterAs(Msg, ctx, st.math_code, .{
+        .key = "reb-mathml-code",
+        .padding = .{ 0, 8, 8, 0 },
+        .root = .{
+            .background = .{ .theme = Theme.ref("CardBackgroundFillColorDefaultBrush") },
+            .corner_radius = .{ 4, 4, 4, 4 },
+            .max_height = 450,
+            .h_align = .stretch,
+        },
+    }, wrap);
     const mathml_example = ctx.vstack(16, &.{ mathml_intro, mathml_editor, mathml_label, mathml_code });
     const set_formula = ctx.button("Set sample formula", .set_formula)
         .styled(.{ .apply_style = "AccentButtonStyle" });
 
     const cards = a.alloc(View, 5) catch return model.pageAs(Msg, ctx, s, "", "", &.{}, wrap);
     cards[0] = ce.renderAs(Msg, ctx, .{
-        .header = "A simple text editor using RichEditBox.",
+        .header = sample_def.section(source_simple, "header"),
         .example = box1,
-        .source = source_simple,
+        .source = sample_def.section(source_simple, "xaml"),
         .source_open = false,
     }, wrap);
     cards[1] = ce.renderAs(Msg, ctx, .{
-        .header = "Customizing RichEditBox's CommandBarFlyout - Adding 'Share'",
+        .header = sample_def.section(source_custom_menu, "header"),
         .example = box2,
-        .source = source_custom_menu,
+        .source = sample_def.section(source_custom_menu, "xaml"),
         .source_open = false,
     }, wrap);
     cards[2] = ce.renderAs(Msg, ctx, .{
-        .header = "A custom editor with RichEditBox.",
+        .header = sample_def.section(source_custom_editor, "header"),
         .example = custom_editor,
-        .source = source_custom_editor,
+        .source = sample_def.section(source_custom_editor, "xaml"),
         .source_open = false,
     }, wrap);
     cards[3] = ce.renderAs(Msg, ctx, .{
-        .header = "Rich edit box in math mode",
+        .header = sample_def.section(source_math, "header"),
         .example = math_example,
-        .source = source_math,
+        .source = sample_def.section(source_math, "xaml"),
         .source_open = false,
     }, wrap);
     cards[4] = ce.renderAs(Msg, ctx, .{
-        .header = "Working with MathML in RichEditBox",
+        .header = sample_def.section(source_mathml, "header"),
         .example = mathml_example,
         .options = set_formula,
-        .source = source_mathml,
+        .source = sample_def.section(source_mathml, "xaml"),
         .source_open = false,
     }, wrap);
     return model.pageAs(Msg, ctx, s, "RichEditBox", "You can use a RichEditBox control to enter and edit rich text documents that contain formatted text, hyperlinks, and images. By default, the RichEditBox supports spell checking. You can make a RichEditBox read-only by setting its IsReadOnly property to true.", cards, wrap);

@@ -1,3 +1,6 @@
+--- header
+API in action
+--- xaml
 <NavigationView x:Name="nvSample"
     IsSettingsVisible="$(SettingsVis)"
     IsBackButtonVisible="$(BackButtonVis)"

@@ -1,6 +1,7 @@
 const std = @import("std");
 
 const zw = @import("zig_winui_reactor");
+const sample_def = @import("../../sample_def.zig");
 const RefSlot = zw.ui.ir.RefSlot;
 
 const ce = @import("../../control_example.zig");
@@ -150,9 +151,9 @@ pub fn view(st: *const State, p: Props, ctx: *zw.ui.component.ViewCtx(Msg)) View
 
     const cards = a.alloc(View, 1) catch return model.pageAs(Msg, ctx, s, "", "", &.{}, wrap);
     cards[0] = ce.renderAs(Msg, ctx, .{
-        .header = "CommandBarFlyout for commands on an in-app object",
+        .header = sample_def.section(src, "header"),
         .example = example,
-        .source = src,
+        .source = sample_def.section(src, "xaml"),
         .source_open = s.source_open,
     }, wrap);
     return model.pageAs(Msg, ctx, s, "CommandBarFlyout", "A mini-toolbar which displays a set of proactive commands, as well as a secondary menu of commands if desired.", cards, wrap);

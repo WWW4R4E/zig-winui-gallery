@@ -1,6 +1,7 @@
 const std = @import("std");
 
 const zw = @import("zig_winui_reactor");
+const sample_def = @import("../../sample_def.zig");
 
 const ce = @import("../../control_example.zig");
 const model = @import("../../model.zig");
@@ -78,10 +79,10 @@ pub fn view(st: *const State, p: Props, ctx: *zw.ui.component.ViewCtx(Msg)) View
         .on_change = ctx.payload("rb-group", groupChanged),
     });
     cards[0] = ce.renderAs(Msg, ctx, .{
-        .header = "A group of RadioButton controls in a RadioButtons group.",
+        .header = sample_def.section(source_group, "header"),
         .example = ctx.vstack(0, &.{group1}),
         .output = ctx.text(st.output).styled(model.body_style),
-        .source = source_group,
+        .source = sample_def.section(source_group, "xaml"),
         .source_open = s.source_open,
     }, wrap);
 
@@ -107,9 +108,9 @@ pub fn view(st: *const State, p: Props, ctx: *zw.ui.component.ViewCtx(Msg)) View
         .border_thickness = .{ 10, 10, 10, 10 },
     });
     cards[1] = ce.renderAs(Msg, ctx, .{
-        .header = "Two RadioButtons controls with strings as options.",
+        .header = sample_def.section(source_strings, "header"),
         .example = ctx.vstack(0, &.{ bg, border, preview }),
-        .source = source_strings,
+        .source = sample_def.section(source_strings, "xaml"),
         .source_open = s.source_open,
     }, wrap);
 

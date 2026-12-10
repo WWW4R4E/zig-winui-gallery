@@ -1,3 +1,6 @@
+--- header
+A simple MenuBar
+--- xaml
 <MenuBar>
     <MenuBarItem Title="File">
         <MenuFlyoutItem Text="New"/>

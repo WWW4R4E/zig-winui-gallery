@@ -1,3 +1,6 @@
+--- header
+Constant velocity scrolling.
+--- xaml
 <ScrollView Height="300" Width="400" IsTabStop="True"
     VerticalAlignment="Top" HorizontalAlignment="Left">
     <StackPanel>

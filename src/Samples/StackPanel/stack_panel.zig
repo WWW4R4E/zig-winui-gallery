@@ -1,4 +1,5 @@
 const zw = @import("zig_winui_reactor");
+const sample_def = @import("../../sample_def.zig");
 
 const ce = @import("../../control_example.zig");
 const model = @import("../../model.zig");
@@ -88,11 +89,11 @@ pub fn view(st: *const State, p: Props, ctx: *zw.ui.component.ViewCtx(Msg)) View
 
     const cards = a.alloc(View, 1) catch return model.pageAs(Msg, ctx, s, "", "", &.{}, wrap);
     cards[0] = ce.renderAs(Msg, ctx, .{
-        .header = "A StackPanel control.",
+        .header = sample_def.section(source, "header"),
         .example = content,
         .options = options,
 
-        .source = source,
+        .source = sample_def.section(source, "xaml"),
         .source_open = s.source_open,
     }, wrap);
     return model.pageAs(Msg, ctx, s, "StackPanel", "A StackPanel is used to arrange items in a line, either horizontally or vertically.", cards, wrap);

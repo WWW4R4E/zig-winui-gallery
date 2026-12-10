@@ -1,3 +1,6 @@
+--- header
+A RichTextBlock with overflow.
+--- xaml
 <Grid Height="300">
     <RichTextBlock OverflowContentTarget="{x:Bind firstOverflowContainer}" TextAlignment="Justify">...</RichTextBlock>
     <RichTextBlockOverflow x:Name="firstOverflowContainer" OverflowContentTarget="{x:Bind secondOverflowContainer}" />

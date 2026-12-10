@@ -1,3 +1,6 @@
+--- header
+A basic SplitView.
+--- xaml
 <SplitView x:Name="splitView" PaneBackground="$(PaneBackground)"
            IsPaneOpen="$(IsPaneOpen)" OpenPaneLength="$(OpenPaneLength)" CompactPaneLength="$(CompactPaneLength)" DisplayMode="$(DisplayMode)">
     <SplitView.Pane>

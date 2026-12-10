@@ -1,3 +1,6 @@
+--- header
+Different InfoBadge Styles
+--- xaml
 <StackPanel Orientation="Horizontal" Spacing="20" HorizontalAlignment="Center">
     <InfoBadge x:Name="infoBadge2" Style="{StaticResource $(Style)IconInfoBadgeStyle}"
                HorizontalAlignment="Right" />

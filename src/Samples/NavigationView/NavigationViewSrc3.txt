@@ -1,3 +1,6 @@
+--- header
+NavigationView that switches pane orientation based on window width
+--- xaml
 <!-- Put the following VisualStateGroup(s) inside the first component of your Page -->
 <VisualStateManager.VisualStateGroups>
     <VisualStateGroup>

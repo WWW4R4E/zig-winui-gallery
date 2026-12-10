@@ -1,3 +1,6 @@
+--- header
+A SplitButton with text
+--- xaml
 <SplitButton x:Name="myColorButton">
     Choose color
     <SplitButton.Flyout>

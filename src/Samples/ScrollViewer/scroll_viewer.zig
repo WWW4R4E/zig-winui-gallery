@@ -1,4 +1,5 @@
 const zw = @import("zig_winui_reactor");
+const sample_def = @import("../../sample_def.zig");
 const RefSlot = zw.ui.ir.RefSlot;
 const zoom_bridge = zw.ui.adapter.scroll_viewer_zoom;
 
@@ -250,10 +251,10 @@ pub fn view(st: *const State, p: Props, ctx: *zw.ui.component.ViewCtx(Msg)) View
 
     const cards = a.alloc(View, 1) catch return model.pageAs(Msg, ctx, s, "", "", &.{}, wrap);
     cards[0] = ce.renderAs(Msg, ctx, .{
-        .header = "Content inside of a ScrollViewer.",
+        .header = sample_def.section(source, "header"),
         .example = viewer,
         .options = options,
-        .source = source,
+        .source = sample_def.section(source, "xaml"),
         .source_open = s.source_open,
     }, wrap);
     return model.pageAs(Msg, ctx, s, "ScrollViewer", "A ScrollViewer lets a user scroll, pan, and zoom to see content that's larger than the viewable area. Many content controls, like ListView, have ScrollViewers built into their control templates to provide automatic scrolling.", cards, wrap);

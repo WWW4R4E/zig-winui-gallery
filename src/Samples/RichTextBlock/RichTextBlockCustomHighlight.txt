@@ -1,3 +1,6 @@
+--- header
+RichTextBlock with custom TextHighlighting
+--- xaml
 <RichTextBlock x:Name="TextHighlightingRichTextBlock">
     <Paragraph>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua</Paragraph>
 </RichTextBlock>

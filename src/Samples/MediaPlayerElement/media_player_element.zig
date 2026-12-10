@@ -1,6 +1,7 @@
 const std = @import("std");
 
 const zw = @import("zig_winui_reactor");
+const sample_def = @import("../../sample_def.zig");
 
 const ce = @import("../../control_example.zig");
 const model = @import("../../model.zig");
@@ -60,10 +61,10 @@ pub fn view(st: *const State, p: Props, ctx: *zw.ui.component.ViewCtx(Msg)) View
     }).styled(.{ .max_width = 400 });
     const open_button = ctx.button("Open a file", wrap(.sp_pick_single));
     cards[0] = ce.renderAs(Msg, ctx, .{
-        .header = "A MediaPlayerElement with transport controls.",
+        .header = sample_def.section(@embedFile("MediaPlayerElementAMediaPlayerElementWithTransportControls.txt"), "header"),
         .example = player1,
         .options = open_button,
-        .source = @embedFile("MediaPlayerElementAMediaPlayerElementWithTransportControls.txt"),
+        .source = sample_def.section(@embedFile("MediaPlayerElementAMediaPlayerElementWithTransportControls.txt"), "xaml"),
         .source_open = s.source_open,
     }, wrap);
 
@@ -73,9 +74,9 @@ pub fn view(st: *const State, p: Props, ctx: *zw.ui.component.ViewCtx(Msg)) View
         .playing = true,
     }).styled(.{ .max_width = 400 });
     cards[1] = ce.renderAs(Msg, ctx, .{
-        .header = "A MediaPlayerElement that autoplays the video.",
+        .header = sample_def.section(@embedFile("MediaPlayerElementAMediaPlayerElementThatAutoplaysTheVideo.txt"), "header"),
         .example = player2,
-        .source = @embedFile("MediaPlayerElementAMediaPlayerElementThatAutoplaysTheVideo.txt"),
+        .source = sample_def.section(@embedFile("MediaPlayerElementAMediaPlayerElementThatAutoplaysTheVideo.txt"), "xaml"),
         .source_open = s.source_open,
     }, wrap);
 

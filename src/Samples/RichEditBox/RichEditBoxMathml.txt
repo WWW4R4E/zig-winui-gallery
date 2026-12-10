@@ -1,2 +1,5 @@
+--- header
+Working with MathML in RichEditBox
+--- xaml
 <RichEditBox x:Name="mathEditor2" Width="724" FontSize="16" />
 <!-- SetMathML / GetMathML; MathML Code: &lt;!-- No MathML content --&gt; -->

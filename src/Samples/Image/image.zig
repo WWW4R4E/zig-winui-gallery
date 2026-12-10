@@ -1,4 +1,5 @@
 const zw = @import("zig_winui_reactor");
+const sample_def = @import("../../sample_def.zig");
 const RefSlot = zw.ui.ir.RefSlot;
 
 const ce = @import("../../control_example.zig");
@@ -76,20 +77,20 @@ pub fn view(st: *const State, p: Props, ctx: *zw.ui.component.ViewCtx(Msg)) View
     const animated = ctx.fmt("{s}SampleMedia/animated.gif", .{s.assets_base});
 
     cards[0] = ce.renderAs(Msg, ctx, .{
-        .header = "A basic image from a local file.",
+        .header = sample_def.section(@embedFile("ImageABasicImageFromALocalFile.txt"), "header"),
         .example = ctx.image(treetops).styled(.{ .height = 100 }),
-        .source = @embedFile("ImageABasicImageFromALocalFile.txt"),
+        .source = sample_def.section(@embedFile("ImageABasicImageFromALocalFile.txt"), "xaml"),
         .source_open = s.source_open,
     }, wrap);
 
     cards[1] = ce.renderAs(Msg, ctx, .{
-        .header = "An image decoded to the rendering size",
+        .header = sample_def.section(@embedFile("ImageAnImageDecodedToTheRenderingSize.txt"), "header"),
         .example = ctx.imageFull(.{
             .source = treetops,
             .height = 100,
             .decode_pixel_height = 100,
         }),
-        .source = @embedFile("ImageAnImageDecodedToTheRenderingSize.txt"),
+        .source = sample_def.section(@embedFile("ImageAnImageDecodedToTheRenderingSize.txt"), "xaml"),
         .source_open = s.source_open,
     }, wrap);
 
@@ -107,15 +108,15 @@ pub fn view(st: *const State, p: Props, ctx: *zw.ui.component.ViewCtx(Msg)) View
         .on_change = ctx.payload("image-stretch", stretchChanged),
     });
     cards[2] = ce.renderAs(Msg, ctx, .{
-        .header = "Image stretching.",
+        .header = sample_def.section(@embedFile("ImageImageStretching.txt"), "header"),
         .example = stretch_image,
         .options = stretch_options,
-        .source = @embedFile("ImageImageStretching.txt"),
+        .source = sample_def.section(@embedFile("ImageImageStretching.txt"), "xaml"),
         .source_open = s.source_open,
     }, wrap);
 
     cards[3] = ce.renderAs(Msg, ctx, .{
-        .header = "Nine grid images.",
+        .header = sample_def.section(@embedFile("ImageNineGridImages.txt"), "header"),
         .example = ctx.vstack(0, &.{
             ctx.text("The normal image"),
             ctx.image(ninegrid).styled(.{ .height = 82 }),
@@ -124,14 +125,14 @@ pub fn view(st: *const State, p: Props, ctx: *zw.ui.component.ViewCtx(Msg)) View
             ctx.text("Image stretched using nine grid"),
             ctx.imageFull(.{ .source = ninegrid, .height = 164, .nine_grid = .{ 30, 20, 30, 20 } }),
         }),
-        .source = @embedFile("ImageNineGridImages.txt"),
+        .source = sample_def.section(@embedFile("ImageNineGridImages.txt"), "xaml"),
         .source_open = s.source_open,
     }, wrap);
 
     cards[4] = ce.renderAs(Msg, ctx, .{
-        .header = "An SVG image.",
+        .header = sample_def.section(@embedFile("ImageAnSVGImage.txt"), "header"),
         .example = ctx.image(svg).styled(.{ .height = 100 }),
-        .source = @embedFile("ImageAnSVGImage.txt"),
+        .source = sample_def.section(@embedFile("ImageAnSVGImage.txt"), "xaml"),
         .source_open = s.source_open,
     }, wrap);
 
@@ -154,7 +155,7 @@ pub fn view(st: *const State, p: Props, ctx: *zw.ui.component.ViewCtx(Msg)) View
     }).styled(.{ .visibility = .collapsed });
 
     cards[5] = ce.renderAs(Msg, ctx, .{
-        .header = "Animated GIF playback.",
+        .header = sample_def.section(@embedFile("ImageAnimatedGIFPlayback.txt"), "header"),
         .example = ctx.vstack(12, &.{
             ctx.text("An Image element automatically plays an animated GIF source.").styled(.{ .text_wrapping = .wrap }),
             ctx.image(animated).styled(.{ .height = 40, .h_align = .left }),
@@ -164,7 +165,7 @@ pub fn view(st: *const State, p: Props, ctx: *zw.ui.component.ViewCtx(Msg)) View
             third_gif,
         }),
         .options = playback_buttons,
-        .source = @embedFile("ImageAnimatedGIFPlayback.txt"),
+        .source = sample_def.section(@embedFile("ImageAnimatedGIFPlayback.txt"), "xaml"),
         .source_open = s.source_open,
     }, wrap);
 

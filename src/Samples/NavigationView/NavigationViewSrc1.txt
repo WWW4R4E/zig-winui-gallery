@@ -1,3 +1,6 @@
+--- header
+NavigationView with default PaneDisplayMode
+--- xaml
 <NavigationView x:Name="nvSample">
     <NavigationView.MenuItems>
         <NavigationViewItem Icon="Play" Content="Menu Item1" Tag="SamplePage1" />

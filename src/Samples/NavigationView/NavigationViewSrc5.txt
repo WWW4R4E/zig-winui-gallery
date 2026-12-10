@@ -1,3 +1,6 @@
+--- header
+Data binding
+--- xaml
 <NavigationView x:Name="nvSample"
                 MenuItemTemplateSelector="{StaticResource selector}"
                 MenuItemsSource="{x:Bind Categories, Mode=OneWay}" />

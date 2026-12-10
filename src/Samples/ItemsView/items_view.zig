@@ -1,6 +1,7 @@
 const std = @import("std");
 
 const zw = @import("zig_winui_reactor");
+const sample_def = @import("../../sample_def.zig");
 
 const ce = @import("../../control_example.zig");
 const model = @import("../../model.zig");
@@ -373,24 +374,24 @@ pub fn view(st: *const State, p: Props, ctx: *zw.ui.component.ViewCtx(Msg)) View
 
     const cards = a.alloc(View, 3) catch return model.pageAs(Msg, ctx, s, "", "", &.{}, wrap);
     cards[0] = ce.renderAs(Msg, ctx, .{
-        .header = "Basic ItemsView",
+        .header = sample_def.section(source_basic, "header"),
         .example = basic_example,
-        .source = source_basic,
+        .source = sample_def.section(source_basic, "xaml"),
         .source_open = s.source_open,
     }, wrap);
     cards[1] = ce.renderAs(Msg, ctx, .{
-        .header = "ItemsView with swappable layouts",
+        .header = sample_def.section(source_swappable, "header"),
         .example = swappable_example,
         .options = swappable_options,
-        .source = source_swappable,
+        .source = sample_def.section(source_swappable, "xaml"),
         .source_open = s.source_open,
     }, wrap);
     cards[2] = ce.renderAs(Msg, ctx, .{
-        .header = "ItemsView item invocation and selection",
+        .header = sample_def.section(source_selection, "header"),
         .example = selection_example,
         .output = ctx.vstack(0, &.{ ctx.text(""), ctx.text("") }),
         .options = selection_options,
-        .source = source_selection,
+        .source = sample_def.section(source_selection, "xaml"),
         .source_open = s.source_open,
     }, wrap);
 

@@ -1,3 +1,6 @@
+--- header
+A button with a flyout
+--- xaml
 <Button Content="Empty cart">
     <Button.Flyout>
         <Flyout>

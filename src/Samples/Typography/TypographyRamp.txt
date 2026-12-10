@@ -1,3 +1,6 @@
+--- header
+Type ramp
+--- xaml
 <TextBlock Text="Caption" Style="{StaticResource CaptionTextBlockStyle}"/>
 <TextBlock Text="Body" Style="{StaticResource BodyTextBlockStyle}"/>
 <TextBlock Text="Body Strong" Style="{StaticResource BodyStrongTextBlockStyle}"/>

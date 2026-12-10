@@ -8,12 +8,17 @@ const View = model.View;
 pub const Props = @import("../../page_components.zig").Props;
 const sample_def = @import("../../sample_def.zig");
 
+const SwipeItem = zw.ui.ir.SwipeItemSpec;
+const SwipeItems = zw.ui.ir.SwipeItemsSpec;
+const Gradient = zw.ui.ir.GradientSpec;
+const Stop = zw.ui.ir.GradientStopSpec;
+
 pub const State = struct {
     send: *const fn (model.Msg) void,
     accepted: bool = false,
     flagged: bool = false,
     archived: bool = false,
-    rows: []const []const u8 = &.{ "Reply all", "Open", "Flag", "Delete" },
+    rows: []const []const u8 = &.{ "Swipe Item 1", "Swipe Item 2", "Swipe Item 3", "Swipe Item 4" },
     cells: *RowCellsCtx,
 };
 
@@ -70,6 +75,43 @@ const icon_flag = "\u{E7C1}";
 const icon_archive = "\u{E7B8}";
 const icon_delete = "\u{E74D}";
 const icon_lock = "\u{E72E}";
+const icon_reply_all = "\u{E8C2}";
+const icon_read = "\u{E8C3}";
+
+const white_stops = [_]Stop{
+    .{ .color = 0xFFFFFFFF, .offset = 0 },
+    .{ .color = 0xFFFFFFFF, .offset = 1 },
+};
+const white_solid = Gradient{ .stops = &white_stops };
+
+const reply_all_stops = [_]Stop{
+    .{ .color = 0xFF3E6FA7, .offset = 0 },
+    .{ .color = 0xFF3E6FA7, .offset = 1 },
+};
+const reply_all_solid = Gradient{ .stops = &reply_all_stops };
+
+const open_stops = [_]Stop{
+    .{ .color = 0xFFFF9501, .offset = 0 },
+    .{ .color = 0xFFFF9501, .offset = 1 },
+};
+const open_solid = Gradient{ .stops = &open_stops };
+
+const delete_stops = [_]Stop{
+    .{ .color = 0xFFF4B183, .offset = 0 },
+    .{ .color = 0xFFF4B183, .offset = 1 },
+};
+const delete_solid = Gradient{ .stops = &delete_stops };
+
+const purple_stops = [_]Stop{
+    .{ .color = 0xFF8990F9, .offset = 0 },
+    .{ .color = 0xFF5B66FB, .offset = 0.5 },
+    .{ .color = 0xFF5C1DF4, .offset = 1 },
+};
+const purple_gradient = Gradient{
+    .start_point = .{ 0, 0.5 },
+    .end_point = .{ 1, 0.5 },
+    .stops = &purple_stops,
+};
 
 const RowCellsCtx = struct {
     events: []const []const zw.ui.view.View.GeneratedEvent = &.{},
@@ -77,49 +119,52 @@ const RowCellsCtx = struct {
     event_buf: [16][1]zw.ui.view.View.GeneratedEvent = undefined,
     event_slices: [16][]const zw.ui.view.View.GeneratedEvent = undefined,
 };
-const g_delete_props = [_]zw.ui.ir.GeneratedProp{
-    .{
-        .slot = zw.ui.generated_controls.Prop.app_bar_button.label,
-        .value = .{ .text = "Delete" },
-    },
-    .{
-        .slot = zw.ui.component.ViewCtx(Msg).icon_prop_slot,
-        .value = .{ .icon_element = .{ .kind = .font, .value = icon_delete } },
-    },
-};
 
 fn rowCell(raw: *anyopaque, index: i32, row: []const u8, arena: std.mem.Allocator) anyerror!View {
     const c: *const RowCellsCtx = @ptrCast(@alignCast(raw));
-    const kids = try arena.alloc(View, 2);
 
-    kids[0] = zw.ui.factories.text(try arena.dupe(u8, row)).styled(.{
+    const content = zw.ui.factories.text(try arena.dupe(u8, row)).styled(.{
         .font_size = 24,
         .margin = .{ 12, 12, 12, 12 },
         .h_align = .stretch,
         .v_align = .center,
-        .grid_column = 0,
     });
-
-    var button: View = .{ .generated = .{
-        .descriptor = zw.ui.generated_controls.Desc.app_bar_button,
-        .props = &g_delete_props,
-    } };
-    if (index >= 0 and index < c.events.len) {
-        button.generated.events = c.events[@intCast(index)];
-    }
-    kids[1] = button.styled(.{
-        .grid_column = 1,
-        .h_align = .right,
-        .v_align = .center,
-    });
-
-    const grid = zw.ui.factories.gridTemplate("*", "* auto", kids);
-    const grid_ptr = try arena.create(View);
-    grid_ptr.* = grid;
+    const content_ptr = try arena.create(View);
+    content_ptr.* = content;
     const child = try arena.create(zw.ui.view.GeneratedChild);
-    child.* = .{ .slot = 0, .view = grid_ptr };
+    child.* = .{ .slot = 0, .view = content_ptr };
+
+    const left_items = try arena.alloc(SwipeItem, 2);
+    left_items[0] = .{
+        .text = "Reply All",
+        .icon = .{ .kind = .font, .value = icon_reply_all },
+        .background = reply_all_solid,
+        .foreground = white_solid,
+    };
+    left_items[1] = .{
+        .text = "Open",
+        .icon = .{ .kind = .font, .value = icon_read },
+        .background = open_solid,
+        .foreground = white_solid,
+    };
+    const right_items = try arena.alloc(SwipeItem, 1);
+    right_items[0] = .{
+        .text = "Delete",
+        .icon = .{ .kind = .font, .value = icon_delete },
+        .background = delete_solid,
+        .invoked = if (index >= 0 and index < c.events.len)
+            zw.ui.view.toHandlerRef(c.events[@intCast(index)][0].action.?)
+        else
+            null,
+    };
+
+    const props = try arena.alloc(zw.ui.ir.GeneratedProp, 2);
+    props[0] = .{ .slot = 0, .value = .{ .swipe_items = .{ .mode = 0, .items = left_items } } };
+    props[1] = .{ .slot = 1, .value = .{ .swipe_items = .{ .mode = 1, .items = right_items } } };
+
     const swipe: View = .{ .generated = .{
         .descriptor = zw.ui.generated_controls.Desc.swipe_control,
+        .props = props,
         .children = @as(*const [1]zw.ui.view.GeneratedChild, child),
     } };
     return swipe.styled(.{
@@ -138,15 +183,8 @@ fn centeredText(value: []const u8, ctx: anytype) View {
     });
 }
 
-fn iconText(ctx: anytype, glyph: []const u8, label: []const u8) View {
-    return ctx.hstack(6, &.{
-        ctx.fontIcon(.{ .glyph = glyph, .font_size = 16 }),
-        ctx.text(label).styled(model.body_style),
-    });
-}
-
-fn swipeTile(ctx: anytype, content: View, width: f64) View {
-    return ctx.border(ctx.swipeControl(content, .{}).styled(.{
+fn swipeTile(ctx: anytype, content: View, width: f64, cfg: zw.ui.component.ViewCtx(Msg).SwipeControlItemsConfig) View {
+    return ctx.border(ctx.swipeControlWithItems(content, cfg).styled(.{
         .width = width,
         .height = 68,
         .margin = .{ 12, 12, 12, 12 },
@@ -167,21 +205,32 @@ pub fn view(st: *const State, p: Props, ctx: *zw.ui.component.ViewCtx(Msg)) View
         "Swipe Right - Flagged"
     else
         "Swipe Right";
-    const accept_label = if (st.accepted) "Cancel" else "Accept";
-    const flag_label = if (st.flagged) "Unmark" else "Flag";
-    const reveal_example = ctx.border(ctx.vstack(8, &.{
-        swipeTile(ctx, centeredText(reveal_text, ctx), 500),
-        ctx.hstack(8, &.{
-            ctx.buttonWith(iconText(ctx, icon_accept, accept_label), .accept),
-            ctx.buttonWith(iconText(ctx, icon_flag, flag_label), .flag),
-        }).styled(.{ .h_align = .center }),
-    }), .{});
+    const accept_items = a.alloc(SwipeItem, 2) catch return model.pageAs(Msg, ctx, s, "", "", &.{}, wrap);
+    accept_items[0] = .{
+        .text = "Accept",
+        .icon = .{ .kind = .font, .value = icon_accept },
+        .invoked = zw.ui.view.toHandlerRef(ctx.click(.accept).action.?),
+    };
+    accept_items[1] = .{
+        .text = "Flag",
+        .icon = .{ .kind = .font, .value = icon_flag },
+        .invoked = zw.ui.view.toHandlerRef(ctx.click(.flag).action.?),
+    };
+    const reveal_example = swipeTile(ctx, centeredText(reveal_text, ctx), 500, .{
+        .left = .{ .mode = 0, .items = accept_items },
+    });
 
     const execute_text = if (st.archived) "Archived - Swipe Left" else "Swipe Left";
-    const execute_example = ctx.border(ctx.vstack(8, &.{
-        swipeTile(ctx, centeredText(execute_text, ctx), 500),
-        ctx.buttonWith(iconText(ctx, icon_archive, "Archive"), .archive).styled(.{ .h_align = .center }),
-    }), .{});
+    const archive_items = a.alloc(SwipeItem, 1) catch return model.pageAs(Msg, ctx, s, "", "", &.{}, wrap);
+    archive_items[0] = .{
+        .text = "Archive",
+        .behavior = 1,
+        .icon = .{ .kind = .font, .value = icon_archive },
+        .invoked = zw.ui.view.toHandlerRef(ctx.click(.archive).action.?),
+    };
+    const execute_example = swipeTile(ctx, centeredText(execute_text, ctx), 500, .{
+        .right = .{ .mode = 1, .items = archive_items },
+    });
 
     const live_rows = @min(st.rows.len, st.cells.clicks.len);
     for (0..live_rows) |i| {
@@ -199,22 +248,25 @@ pub fn view(st: *const State, p: Props, ctx: *zw.ui.component.ViewCtx(Msg)) View
         .margin = .{ 12, 12, 12, 12 },
     });
 
-    const lock_example = ctx.border(ctx.vstack(8, &.{
-        swipeTile(ctx, centeredText("Swipe Left", ctx), 500),
-        ctx.buttonWith(iconText(ctx, icon_lock, "Lock"), null).styled(.{
-            .background = .{ .solid = 0xFF5B66FB },
-            .h_align = .center,
-        }),
-    }), .{});
-
-    const coffee_content = ctx.hstack(6, &.{
-        ctx.bitmapIcon(.{ .uri_source = "ms-appx:///Assets/SampleMedia/CoffeeCup.png", .show_as_monochrome = null }).styled(.{ .width = 20, .height = 20 }),
-        ctx.text("Coffee").styled(model.body_style),
+    const lock_items = a.alloc(SwipeItem, 1) catch return model.pageAs(Msg, ctx, s, "", "", &.{}, wrap);
+    lock_items[0] = .{
+        .text = "Lock",
+        .behavior = 1,
+        .icon = .{ .kind = .font, .value = icon_lock },
+        .background = purple_gradient,
+    };
+    const lock_example = swipeTile(ctx, centeredText("Swipe Left", ctx), 500, .{
+        .right = .{ .mode = 1, .items = lock_items },
     });
-    const icons_example = ctx.border(ctx.vstack(8, &.{
-        swipeTile(ctx, centeredText("Swipe Right", ctx), 500),
-        ctx.buttonWith(coffee_content, null).styled(.{ .h_align = .center }),
-    }), .{});
+
+    const coffee_items = a.alloc(SwipeItem, 1) catch return model.pageAs(Msg, ctx, s, "", "", &.{}, wrap);
+    coffee_items[0] = .{
+        .text = "Coffee",
+        .icon = .{ .kind = .bitmap, .value = "ms-appx:///Assets/SampleMedia/CoffeeCup.png" },
+    };
+    const icons_example = swipeTile(ctx, centeredText("Swipe Right", ctx), 500, .{
+        .left = .{ .mode = 0, .items = coffee_items },
+    });
 
     const cards = a.alloc(View, 5) catch return model.pageAs(Msg, ctx, s, "", "", &.{}, wrap);
     cards[0] = ce.renderAs(Msg, ctx, .{

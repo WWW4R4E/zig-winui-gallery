@@ -168,7 +168,10 @@ pub fn renderAs(comptime Msg: type, ctx: anytype, args: Args, comptime wrap: fn 
         cells.append(at(content, 1)) catch {};
     }
     if (args.options) |opts| {
-        const cell = ctx.contentPresenter(opts, .{}).styled(options_cell_style);
+        const options_content = ctx.gridTemplate("*", "*", &.{
+            opts.styled(.{ .v_align = .top }),
+        });
+        const cell = ctx.contentPresenter(options_content, .{}).styled(options_cell_style);
         cells.append(at(cell, if (args.output != null) 2 else 1)) catch {};
     }
 

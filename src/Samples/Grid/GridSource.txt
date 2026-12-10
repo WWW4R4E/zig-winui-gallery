@@ -1,3 +1,6 @@
+--- header
+A 3x3 Grid control.
+--- xaml
 <Grid
     Width="240"
     Height="120"

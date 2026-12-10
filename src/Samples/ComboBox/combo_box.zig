@@ -1,6 +1,7 @@
 const std = @import("std");
 
 const zw = @import("zig_winui_reactor");
+const sample_def = @import("../../sample_def.zig");
 const dlg = zw.ui.content_dialog;
 const RefSlot = zw.ui.ir.RefSlot;
 
@@ -152,9 +153,9 @@ pub fn view(st: *const State, p: Props, ctx: *zw.ui.component.ViewCtx(Msg)) View
         .margin = .{ 0, 8, 0, 0 },
     });
     cards[0] = ce.renderAs(Msg, ctx, .{
-        .header = "A ComboBox with items defined inline and its width set.",
+        .header = sample_def.section(source_inline, "header"),
         .example = ctx.vstack(0, &.{ combo1, rect }),
-        .source = source_inline,
+        .source = sample_def.section(source_inline, "xaml"),
         .source_open = s.source_open,
     }, wrap);
 
@@ -171,9 +172,9 @@ pub fn view(st: *const State, p: Props, ctx: *zw.ui.component.ViewCtx(Msg)) View
         .apply_style = "OutputTextBlockStyle",
     });
     cards[1] = ce.renderAs(Msg, ctx, .{
-        .header = "A ComboBox with its ItemsSource set.",
+        .header = sample_def.section(source_fonts, "header"),
         .example = ctx.vstack(0, &.{ combo2, font_preview }),
-        .source = source_fonts,
+        .source = sample_def.section(source_fonts, "xaml"),
         .source_open = s.source_open,
     }, wrap);
 
@@ -203,9 +204,9 @@ pub fn view(st: *const State, p: Props, ctx: *zw.ui.component.ViewCtx(Msg)) View
         .apply_style = "OutputTextBlockStyle",
     });
     cards[2] = ce.renderAs(Msg, ctx, .{
-        .header = "An editable ComboBox.",
+        .header = sample_def.section(source_editable, "header"),
         .example = ctx.vstack(0, &.{ combo3, size_preview }),
-        .source = source_editable,
+        .source = sample_def.section(source_editable, "xaml"),
         .source_open = s.source_open,
     }, wrap);
 

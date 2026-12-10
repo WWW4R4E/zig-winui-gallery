@@ -1,3 +1,6 @@
+--- header
+Content inside of a ScrollViewer.
+--- xaml
 <ScrollViewer Height="266" Width="400" ZoomMode="$(ZoomMode)"
             IsTabStop="True" IsVerticalScrollChainingEnabled="True"
             HorizontalAlignment="Left" VerticalAlignment="Top"

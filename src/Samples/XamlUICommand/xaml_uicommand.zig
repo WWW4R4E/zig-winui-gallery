@@ -1,4 +1,5 @@
 const zw = @import("zig_winui_reactor");
+const sample_def = @import("../../sample_def.zig");
 
 const ce = @import("../../control_example.zig");
 const model = @import("../../model.zig");
@@ -47,7 +48,11 @@ pub fn view(st: *const State, p: Props, ctx: *zw.ui.component.ViewCtx(Msg)) View
     const command = ctx.xamlUICommand(.{
         .label = "Custom XamlUICommand",
         .description = "This is a custom command",
-    }).styled(.{ .h_align = .left });
+        .icon_source = .{ .kind = .symbol, .value = "Favorite" },
+        .keyboard_accelerators = &.{zw.ui.ir.accelerator(68, 2)},
+        .on_execute = ctx.bindAuto(.xuc_fire),
+    });
+    _ = command;
 
     const button = ctx.appBarButton(
         ctx.symbolIcon(.{ .symbol = .favorite }).styled(.{ .width = 20, .height = 20 }),
@@ -56,14 +61,16 @@ pub fn view(st: *const State, p: Props, ctx: *zw.ui.component.ViewCtx(Msg)) View
             .on_click = ctx.bindAuto(.xuc_fire),
             .keyboard_accelerator_text_override = "Ctrl+D",
         },
-    ).styled(.{ .h_align = .left });
+    ).styled(.{ .h_align = .left }).named("CustomButton");
 
     const out = ctx.text(if (st.xuc_fires > 0) "You fired the custom command" else "").styled(.{
         .margin = .{ 8, 0, 0, 0 },
         .font_family = "Global User Interface",
         .h_align = .left,
         .v_align = .center,
-    });
+    }).named("XamlUICommandOutput").rightOf("CustomButton").alignVerticalCenterWith("CustomButton");
+
+    const relative = ctx.relativePanel(&.{ button, out }, .{}).styled(.{ .h_align = .left });
 
     const example = ctx.vstack(12, &.{
         ctx.text(prose).styled(.{
@@ -71,15 +78,14 @@ pub fn view(st: *const State, p: Props, ctx: *zw.ui.component.ViewCtx(Msg)) View
             .text_wrapping = .wrap,
             .h_align = .left,
         }),
-        ctx.hstack(8, &.{ button, out }).styled(.{ .h_align = .left }),
-        command,
+        relative,
     });
 
     const cards = a.alloc(View, 1) catch return model.pageAs(Msg, ctx, s, "", "", &.{}, wrap);
     cards[0] = ce.renderAs(Msg, ctx, .{
-        .header = "Creating a reusable command with XamlUICommand",
+        .header = sample_def.section(source, "header"),
         .example = example,
-        .source = source,
+        .source = sample_def.section(source, "xaml"),
         .source_open = s.source_open,
         .horizontal_content_alignment = .stretch,
     }, wrap);

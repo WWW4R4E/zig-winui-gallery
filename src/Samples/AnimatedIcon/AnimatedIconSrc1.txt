@@ -1,3 +1,6 @@
+--- header
+Adding AnimatedIcon to a button
+--- xaml
 ctx.animatedIcon(.{
     .source = kind,
     .fallback_icon_source = "AnimatedFindVisualSource",

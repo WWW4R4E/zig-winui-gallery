@@ -1,3 +1,6 @@
+--- header
+GeometryGroup
+--- xaml
 ctx.pathGeometryGroup(&.{
     .{ .line_geometry = .{ .start = .{ 10, 10 }, .end = .{ 50, 30 } } },
     .{ .ellipse_geometry = .{ .center = .{ 40, 70 }, .radius_x = s.geo_rx, .radius_y = s.geo_ry } },

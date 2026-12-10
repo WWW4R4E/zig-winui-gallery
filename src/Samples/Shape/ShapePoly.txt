@@ -1,3 +1,6 @@
+--- header
+Polygon
+--- xaml
 ctx.polygon(.{
     .fill_rule = .nonzero,
     .points = "10,100 60,40 200,40 250,100",

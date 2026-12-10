@@ -1,6 +1,7 @@
 const std = @import("std");
 
 const zw = @import("zig_winui_reactor");
+const sample_def = @import("../../sample_def.zig");
 
 const ce = @import("../../control_example.zig");
 const model = @import("../../model.zig");
@@ -71,9 +72,9 @@ pub fn view(st: *const State, p: Props, ctx: *zw.ui.component.ViewCtx(Msg)) View
     }, &tabs);
 
     const card = ce.renderAs(Msg, ctx, .{
-        .header = "A basic pivot.",
+        .header = sample_def.section(source_xaml, "header"),
         .example = pivot,
-        .source = source_xaml,
+        .source = sample_def.section(source_xaml, "xaml"),
         .source_open = s.source_open,
     }, wrap).styled(.{ .margin = .{ 0, 0, 24, 0 } });
 

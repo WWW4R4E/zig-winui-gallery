@@ -1,3 +1,6 @@
+--- header
+Custom icons
+--- xaml
 <Border>
     <Border.Resources>
         <SwipeItems x:Key="left" Mode="Reveal">

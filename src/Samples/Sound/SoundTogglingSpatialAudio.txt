@@ -1,2 +1,5 @@
+--- header
+Toggling Spatial Audio
+--- xaml
 ElementSoundPlayer.State = ElementSoundPlayerState.On;
 ElementSoundPlayer.SpatialAudioMode = ElementSpatialAudioMode.On

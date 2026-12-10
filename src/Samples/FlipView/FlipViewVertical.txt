@@ -1,3 +1,6 @@
+--- header
+Vertical FlipView
+--- xaml
 <FlipView MaxWidth="400" Height="270"
           AutomationProperties.AutomationControlType="List"
           AutomationProperties.LocalizedControlType="list">

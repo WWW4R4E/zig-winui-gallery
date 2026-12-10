@@ -1,3 +1,6 @@
+--- header
+Popup with Offset Positioning
+--- xaml
 <Grid HorizontalAlignment="Left" VerticalAlignment="Top">
     <Button Content="Show Popup (using Offset)" Click="ShowPopupOffsetClicked" />
     <Popup x:Name="StandardPopup" Closed="PopupClosed"

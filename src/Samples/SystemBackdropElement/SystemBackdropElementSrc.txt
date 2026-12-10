@@ -1,3 +1,6 @@
+--- header
+SystemBackdropElement Sample
+--- xaml
 <Grid Width="300" Height="200" HorizontalAlignment="Center">
     <SystemBackdropElement CornerRadius="$(CornerRadius)">
         <SystemBackdropElement.SystemBackdrop>

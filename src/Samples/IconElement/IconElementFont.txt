@@ -1,3 +1,6 @@
+--- header
+A FontIcon using a glyph from a specific font family in a button
+--- xaml
 ctx.buttonWith(
     ctx.fontIcon(.{ .glyph = "\u{E790}", .font_size = 20 }),
     null,

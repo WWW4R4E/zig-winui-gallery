@@ -1,3 +1,6 @@
+--- header
+Using a converter in Binding
+--- xaml
 // Converter={StaticResource emptyStringToVisibilityConverter}
 const visible = st.converter.len != 0;
 ctx.text("The input is not empty.").styled(.{ .visibility = if (visible) .visible else .collapsed })

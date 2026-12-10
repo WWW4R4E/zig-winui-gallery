@@ -259,6 +259,7 @@ pub fn build(b: *std.Build) void {
         "SampleMedia/LandscapeImage13.jpg",
 
         "SampleMedia/Slices.png",
+        "SampleMedia/Slices2.png",
 
         "SampleMedia/ninegrid.gif",
         "SampleMedia/animated.gif",

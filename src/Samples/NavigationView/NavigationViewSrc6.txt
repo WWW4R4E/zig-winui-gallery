@@ -1,3 +1,6 @@
+--- header
+NavigationView with Footer Menu Items
+--- xaml
 <NavigationView x:Name="nvSample9"
                             Header="This is Header Text"
                             PaneDisplayMode="$(PaneDisplay)"

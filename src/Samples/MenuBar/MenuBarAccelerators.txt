@@ -1,3 +1,6 @@
+--- header
+MenuBar with keyboard accelerators
+--- xaml
 <MenuBar>
   <MenuBarItem Title="File">
     <MenuFlyoutItem Text="New">

@@ -1,1 +1,4 @@
+--- header
+A TreeView with Multi-selection enabled
+--- xaml
 <TreeView x:Name="sampleTreeView" SelectionMode="Multiple" />

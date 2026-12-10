@@ -1,3 +1,6 @@
+--- header
+Binding a collection with data templates
+--- xaml
 // ItemsSource + ItemTemplate(DataTemplate) + SelectedItem master/detail
 ctx.listViewTwoLine(&rows, 1, ctx.payload("bind-list", listViewSelection))
 // SelectionChanged -> binding.State.listview_selected -> detail TextBlocks

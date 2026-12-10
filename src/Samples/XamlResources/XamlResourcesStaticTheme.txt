@@ -1,3 +1,6 @@
+--- header
+StaticResource versus ThemeResource
+--- xaml
 const frozen = ctx.border(ctx.text("StaticResource …"), .{}).styled(.{
     .background = .{ .theme = Theme.solid_background },
     .requested_theme = st.initial_theme,

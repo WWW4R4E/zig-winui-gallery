@@ -1,3 +1,6 @@
+--- header
+Placing an InfoBadge Inside Another Control
+--- xaml
 <Button Padding="0" Width="200" Height="60" ToolTipService.ToolTip="Refresh required"
         HorizontalAlignment="Center" HorizontalContentAlignment="Stretch"
         VerticalContentAlignment="Stretch">

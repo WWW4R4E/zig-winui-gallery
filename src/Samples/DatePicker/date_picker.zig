@@ -1,5 +1,6 @@
 const win32 = @import("win32");
 const zw = @import("zig_winui_reactor");
+const sample_def = @import("../../sample_def.zig");
 
 const ce = @import("../../control_example.zig");
 const model = @import("../../model.zig");
@@ -80,15 +81,15 @@ pub fn view(st: *const State, p: Props, ctx: *zw.ui.component.ViewCtx(Msg)) View
 
     const cards = a.alloc(View, 2) catch return model.pageAs(Msg, ctx, s, "", "", &.{}, wrap);
     cards[0] = ce.renderAs(Msg, ctx, .{
-        .header = "A simple DatePicker with a header.",
+        .header = sample_def.section(source_simple, "header"),
         .example = picker1,
-        .source = source_simple,
+        .source = sample_def.section(source_simple, "xaml"),
         .source_open = s.source_open,
     }, wrap);
     cards[1] = ce.renderAs(Msg, ctx, .{
-        .header = "A DatePicker with day formatted and year hidden.",
+        .header = sample_def.section(source_format, "header"),
         .example = example2,
-        .source = source_format,
+        .source = sample_def.section(source_format, "xaml"),
         .source_open = s.source_open,
     }, wrap);
     return model.pageAs(Msg, ctx, s, "DatePicker", "A control that lets a user pick a date value.", cards, wrap);

@@ -1,6 +1,7 @@
 const std = @import("std");
 
 const zw = @import("zig_winui_reactor");
+const sample_def = @import("../../sample_def.zig");
 
 const ce = @import("../../control_example.zig");
 const model = @import("../../model.zig");
@@ -22,6 +23,7 @@ pub const Msg = union(enum) {
     search_query_changed: read.Text,
     suggestion_chosen: read.Text,
     control_selected: read.Text,
+    noop,
     root: model.Msg,
 };
 
@@ -45,6 +47,7 @@ pub fn update(st: *State, m: Msg, _: *anyopaque) void {
             st.selected_control = std.heap.page_allocator.dupe(u8, sel) catch "";
             st.search_query = t;
         },
+        .noop => {},
         .root => |rm| st.send(rm),
     }
 }
@@ -61,11 +64,7 @@ const cats = [_][]const u8{
     "Persian (traditional)", "Ragdoll",              "Russian Blue",      "Siamese",            "Siberian",
     "Sphynx",                "Tonkinese",            "York Chocolate",
 };
-const controls = [_][]const u8{
-    "AutoSuggestBox", "Button",    "CalendarView", "CheckBox",    "ComboBox",     "DatePicker",
-    "GridView",       "ListView",  "NumberBox",    "PasswordBox", "RichEditBox",  "RichTextBlock",
-    "Slider",         "TextBlock", "TextBox",      "TimePicker",  "ToggleSwitch", "TreeView",
-};
+const no_results: []const u8 = "No results found";
 
 const source_basic = @embedFile("AutoSuggestBoxBasic.txt");
 const source_search = @embedFile("AutoSuggestBoxSearch.txt");
@@ -81,12 +80,44 @@ fn filterCats(a: std.mem.Allocator, query: []const u8) []const []const u8 {
     }
     return out.items;
 }
-fn filterControls(a: std.mem.Allocator, query: []const u8) []const []const u8 {
-    var out = std.array_list.Managed([]const u8).init(a);
-    if (query.len == 0) return &.{};
-    for (controls) |c| {
-        if (containsIgnoreCase(c, query)) out.append(c) catch {};
+fn startsWithIgnoreCase(haystack: []const u8, needle: []const u8) bool {
+    if (needle.len > haystack.len) return false;
+    for (needle, 0..) |c, i| {
+        if (std.ascii.toLower(haystack[i]) != std.ascii.toLower(c)) return false;
     }
+    return true;
+}
+
+fn controlMatchesQuery(label: []const u8, query: []const u8) bool {
+    var tokens = std.mem.splitScalar(u8, query, ' ');
+    while (tokens.next()) |token| {
+        if (token.len != 0 and !containsIgnoreCase(label, token)) return false;
+    }
+    return true;
+}
+
+fn controlSuggestionLess(query: []const u8, x: []const u8, y: []const u8) bool {
+    const x_starts = startsWithIgnoreCase(x, query);
+    const y_starts = startsWithIgnoreCase(y, query);
+    if (x_starts != y_starts) return x_starts;
+    return std.ascii.lessThanIgnoreCase(x, y);
+}
+
+fn searchControls(a: std.mem.Allocator, query: []const u8) []const []const u8 {
+    var out = std.array_list.Managed([]const u8).init(a);
+    const d = nav_data.data();
+    for (d.special) |g| {
+        for (g.items) |it| {
+            if (controlMatchesQuery(it.label, query)) out.append(it.label) catch {};
+        }
+    }
+    for (d.normal) |g| {
+        for (g.items) |it| {
+            if (controlMatchesQuery(it.label, query)) out.append(it.label) catch {};
+        }
+    }
+    std.mem.sort([]const u8, out.items, query, controlSuggestionLess);
+    if (out.items.len == 0) return &.{no_results};
     return out.items;
 }
 
@@ -102,17 +133,18 @@ fn chosenBasic(_: model.PayloadSink, _: ?*anyopaque, args: ?*anyopaque) Msg {
 }
 
 fn chosenSearch(_: model.PayloadSink, _: ?*anyopaque, args: ?*anyopaque) Msg {
-    return .{ .control_selected = model.read.selectedItemTextOf(args) };
+    const selected = model.read.selectedItemTextOf(args);
+    if (std.mem.eql(u8, selected.slice(), no_results)) return .noop;
+    return .{ .control_selected = selected };
 }
 
 fn submittedSearch(_: model.PayloadSink, _: ?*anyopaque, args: ?*anyopaque) Msg {
     const q = model.read.queryTextOf(args);
     const text = q.slice();
-    for (controls) |c| {
-        if (text.len != 0 and containsIgnoreCase(c, text))
-            return .{ .control_selected = model.read.Text.fromSlice(c) };
-    }
-    return .{ .control_selected = .{} };
+    if (text.len == 0) return .noop;
+    const matches = searchControls(std.heap.page_allocator, text);
+    if (matches.len == 0 or std.mem.eql(u8, matches[0], no_results)) return .noop;
+    return .{ .control_selected = model.read.Text.fromSlice(matches[0]) };
 }
 
 fn controlInfo(title: []const u8) ?nav_data.Item {
@@ -175,7 +207,7 @@ pub fn view(st: *const State, p: Props, ctx: *zw.ui.component.ViewCtx(Msg)) View
     const box2 = ctx.autoSuggestBox(.{
         .text = st.search_query.slice(),
         .placeholder_text = "Type a control name",
-        .suggestions = filterControls(a, q2),
+        .suggestions = searchControls(a, q2),
         .on_text_changed = ctx.textChanged("asb-search", makeSearchQuery),
         .on_suggestion_chosen = ctx.payloadArgsClick("asb-chosen-search", chosenSearch),
         .on_query_submitted = ctx.payloadArgsClick("asb-submitted-search", submittedSearch),
@@ -191,15 +223,15 @@ pub fn view(st: *const State, p: Props, ctx: *zw.ui.component.ViewCtx(Msg)) View
 
     const cards = a.alloc(View, 2) catch return model.pageAs(Msg, ctx, s, "", "", &.{}, wrap);
     cards[0] = ce.renderAs(Msg, ctx, .{
-        .header = "A basic autosuggest box.",
+        .header = sample_def.section(source_basic, "header"),
         .example = row1,
-        .source = source_basic,
+        .source = sample_def.section(source_basic, "xaml"),
         .source_open = s.source_open,
     }, wrap);
     cards[1] = ce.renderAs(Msg, ctx, .{
-        .header = "An AutoSuggestBox that provides a SearchBox experience",
+        .header = sample_def.section(source_search, "header"),
         .example = search_example,
-        .source = source_search,
+        .source = sample_def.section(source_search, "xaml"),
         .source_open = s.source_open,
     }, wrap);
     return model.pageAs(Msg, ctx, s, "AutoSuggestBox", "A text control that makes suggestions to users as they type. The app is notified when text has been changed by the user and is responsible for providing relevant suggestions for this control to display.", cards, wrap);

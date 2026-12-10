@@ -1,3 +1,6 @@
+--- header
+A hyperlink button that navigates to a URI.
+--- xaml
 <HyperlinkButton Content="Microsoft home page"
                   NavigateUri="https://www.microsoft.com"
                   IsEnabled="{x:Bind DisableControl1.IsChecked.Value.Equals(x:False), Mode=OneWay}" />

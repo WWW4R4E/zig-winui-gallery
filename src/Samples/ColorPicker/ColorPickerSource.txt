@@ -1,3 +1,6 @@
+--- header
+ColorPicker Properties.
+--- xaml
 <ColorPicker
       ColorSpectrumShape="$(ColorSpectrumShape)"
       IsMoreButtonVisible="$(IsMoreButtonVisible)"

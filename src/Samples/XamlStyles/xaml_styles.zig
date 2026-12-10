@@ -1,6 +1,7 @@
 const std = @import("std");
 
 const zw = @import("zig_winui_reactor");
+const sample_def = @import("../../sample_def.zig");
 const RefSlot = zw.ui.ir.RefSlot;
 
 const ce = @import("../../control_example.zig");
@@ -120,23 +121,23 @@ pub fn view(_: *const State, p: Props, ctx: *zw.ui.component.ViewCtx(Msg)) View 
     }).styled(.{ .margin = .{ 0, 12, 0, 0 } });
 
     const card1 = ce.renderAs(Msg, ctx, .{
-        .header = "Creating and applying a style",
+        .header = sample_def.section(src_creating, "header"),
         .example = ctx.vstack(8, &.{
             ctx.button("Default style", null),
             ctx.button("Custom style", null).styled(custom_button_accent),
             ctx.button("Custom style with overridden background", null).styled(custom_button_critical),
         }),
-        .source = src_creating,
+        .source = sample_def.section(src_creating, "xaml"),
         .source_open = s.source_open,
     }, wrap);
 
     const card2 = ce.renderAs(Msg, ctx, .{
-        .header = "Style without a key (implicit style)",
+        .header = sample_def.section(src_implicit, "header"),
         .example = ctx.vstack(0, &.{
             ctx.text("This style is applied automatically!").styled(implicit_text_style),
             ctx.text("No need to set a key.").styled(implicit_text_style),
         }),
-        .source = src_implicit,
+        .source = sample_def.section(src_implicit, "xaml"),
         .source_open = s.source_open,
     }, wrap);
 

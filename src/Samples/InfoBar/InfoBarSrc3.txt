@@ -1,3 +1,6 @@
+--- header
+A closable InfoBar with options to display the close button and icon
+--- xaml
 <InfoBar Title="Title" IsClosable="True" IsIconVisible="True" IsOpen="True"
          Message="Essential app message for your users to be informed of, acknowledge, or take action on." />
 <CheckBox Content="Is Open" />

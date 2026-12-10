@@ -1,3 +1,6 @@
+--- header
+PipsPager integrated with a FlipView
+--- xaml
 <StackPanel>
     <FlipView x:Name="Gallery" MaxWidth="400" Height="270" ItemsSource="{x:Bind Pictures}">
         <FlipView.ItemTemplate>

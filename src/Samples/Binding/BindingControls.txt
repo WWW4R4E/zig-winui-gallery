@@ -1,3 +1,6 @@
+--- header
+Binding between controls
+--- xaml
 // MVU has no binding Mode; the distinction is WHO writes State.
 // OneWay: only the source has textChanged; target reads State, never writes.
 const source = ctx.textBoxPayload(st.oneway.slice(), ctx.textChanged("ow-src", oneWayChanged));

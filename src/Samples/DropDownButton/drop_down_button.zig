@@ -1,4 +1,5 @@
 const zw = @import("zig_winui_reactor");
+const sample_def = @import("../../sample_def.zig");
 
 const ce = @import("../../control_example.zig");
 const model = @import("../../model.zig");
@@ -51,9 +52,9 @@ pub fn view(_: *const State, p: Props, ctx: *zw.ui.component.ViewCtx(Msg)) View 
         .placement = placement,
     });
     cards[0] = ce.renderAs(Msg, ctx, .{
-        .header = "Simple DropDownButton",
+        .header = sample_def.section(source_simple, "header"),
         .example = ctx.hstack(0, &.{ctx.dropDownButton(ctx.text("Email"), menu1, .{})}),
-        .source = source_simple,
+        .source = sample_def.section(source_simple, "xaml"),
         .source_open = s.source_open,
     }, wrap);
 
@@ -71,9 +72,9 @@ pub fn view(_: *const State, p: Props, ctx: *zw.ui.component.ViewCtx(Msg)) View 
         .{},
     );
     cards[1] = ce.renderAs(Msg, ctx, .{
-        .header = "DropDownButton with Icons",
+        .header = sample_def.section(source_icon, "header"),
         .example = ctx.hstack(0, &.{icon_button}),
-        .source = source_icon,
+        .source = sample_def.section(source_icon, "xaml"),
         .source_open = s.source_open,
     }, wrap);
 

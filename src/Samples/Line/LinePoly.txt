@@ -1,2 +1,5 @@
+--- header
+Polyline
+--- xaml
 ctx.polyline(.{ .fill_rule = .even_odd, .points = "10,100 60,40 200,40 250,100" })
     .styled(.{ .stroke = .{ .solid = 0xFF000000 } })

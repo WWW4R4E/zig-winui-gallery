@@ -1,3 +1,6 @@
+--- header
+Style without a key (implicit style)
+--- xaml
 ctx.text("This style is applied automatically!").styled(.{
     .font_size = 16,
     .font_family = "Consolas",

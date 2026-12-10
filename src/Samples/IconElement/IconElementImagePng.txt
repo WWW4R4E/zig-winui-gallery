@@ -1,3 +1,6 @@
+--- header
+A ImageIcon using a bitmap image in a button
+--- xaml
 ctx.buttonWith(
     ctx.imageIcon(.{ .source = "ms-appx:///Assets/SampleMedia/Slices.png" }),
     null,

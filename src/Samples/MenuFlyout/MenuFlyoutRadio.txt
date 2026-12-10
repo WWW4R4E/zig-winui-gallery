@@ -1,3 +1,6 @@
+--- header
+A MenuFlyout with RadioMenuFlyoutItems
+--- xaml
 <Button Content="Options">
     <Button.Flyout>
         <MenuFlyout>

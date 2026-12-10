@@ -1,6 +1,7 @@
 const std = @import("std");
 
 const zw = @import("zig_winui_reactor");
+const sample_def = @import("../../sample_def.zig");
 
 const ce = @import("../../control_example.zig");
 const model = @import("../../model.zig");
@@ -485,16 +486,16 @@ pub fn view(st: *const State, p: Props, ctx: *zw.ui.component.ViewCtx(Msg)) View
 
     const cards = a.alloc(View, 3) catch return model.pageAs(Msg, ctx, s, "", "", &.{}, wrap);
     cards[0] = ce.renderAs(Msg, ctx, .{
-        .header = "Basic GridView with Simple DataTemplate",
+        .header = sample_def.section(source_basic, "header"),
         .example = card1_example,
-        .source = source_basic,
+        .source = sample_def.section(source_basic, "xaml"),
         .source_open = s.source_open,
     }, wrap);
     cards[1] = ce.renderAs(Msg, ctx, .{
-        .header = "GridView with Layout Customization",
+        .header = sample_def.section(source_layout, "header"),
         .example = card2_example,
         .options = card2_options,
-        .source = source_layout,
+        .source = sample_def.section(source_layout, "xaml"),
         .source_open = s.source_open,
     }, wrap);
     const card3_outputs = ctx.vstack(0, &.{
@@ -505,10 +506,10 @@ pub fn view(st: *const State, p: Props, ctx: *zw.ui.component.ViewCtx(Msg)) View
     const card3_cols = [_]model.GridLength{.{ .star = 1 }};
     const card3_example = ctx.grid(&card3_rows, &card3_cols, &.{ grid3, card3_outputs });
     cards[2] = ce.renderAs(Msg, ctx, .{
-        .header = "Content inside of a GridView.",
+        .header = sample_def.section(source_content, "header"),
         .example = card3_example,
         .options = card3_options,
-        .source = source_content,
+        .source = sample_def.section(source_content, "xaml"),
         .source_open = s.source_open,
     }, wrap);
 

@@ -1,2 +1,5 @@
+--- header
+Customizing RichEditBox's CommandBarFlyout - Adding 'Share'
+--- xaml
 <RichEditBox Width="800" Height="200"
         AutomationProperties.Name="editor with custom menu" />

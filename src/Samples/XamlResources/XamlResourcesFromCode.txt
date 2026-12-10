@@ -1,3 +1,6 @@
+--- header
+Set a ThemeResource from code
+--- xaml
 const on_accent = Theme.ref("TextOnAccentFillColorPrimaryBrush");
 ctx.border(ctx.text("A one-time resource lookup …"), .{}).styled(.{
     .background = .{ .theme = Theme.accent },

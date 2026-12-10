@@ -1,3 +1,6 @@
+--- header
+A MenuFlyout with SplitMenuFlyoutItems.
+--- xaml
 <Button Content="File Options">
     <Button.Flyout>
         <MenuFlyout>

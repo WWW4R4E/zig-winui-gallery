@@ -1,3 +1,6 @@
+--- header
+AppBarButtons separated by AppBarSeparators.
+--- xaml
 <CommandBar>
     <CommandBar.PrimaryCommands>
         <AppBarButton Icon="AttachCamera" Label="Attach Camera"/>

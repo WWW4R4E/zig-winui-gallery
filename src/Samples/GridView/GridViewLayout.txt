@@ -1,3 +1,6 @@
+--- header
+GridView with Layout Customization
+--- xaml
 <!-- The GridView used for this example is shown below. Setter properties are used to customize
 some parts of the GridViewItems (i.e. the margins). -->
 <GridView

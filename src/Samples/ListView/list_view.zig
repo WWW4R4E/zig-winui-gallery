@@ -500,6 +500,42 @@ const names = blk: {
     break :blk out;
 };
 
+fn buildGroups(a: std.mem.Allocator) []const zw.ui.view.GroupSpec {
+    var keys = std.ArrayListUnmanaged(u8).empty;
+    var buckets = std.ArrayListUnmanaged(std.ArrayListUnmanaged([]const u8)).empty;
+    for (lv_contacts) |c| {
+        if (c.last.len == 0) continue;
+        const key = std.ascii.toUpper(c.last[0]);
+        var gi: usize = 0;
+        while (gi < keys.items.len and keys.items[gi] != key) : (gi += 1) {}
+        if (gi == keys.items.len) {
+            keys.append(a, key) catch return &.{};
+            buckets.append(a, .empty) catch return &.{};
+        }
+        const full = std.fmt.allocPrint(a, "{s} {s}", .{ c.first, c.last }) catch return &.{};
+        buckets.items[gi].append(a, full) catch return &.{};
+    }
+    var i: usize = 1;
+    while (i < keys.items.len) : (i += 1) {
+        const key = keys.items[i];
+        const bucket = buckets.items[i];
+        var j: usize = i;
+        while (j > 0 and keys.items[j - 1] > key) : (j -= 1) {
+            keys.items[j] = keys.items[j - 1];
+            buckets.items[j] = buckets.items[j - 1];
+        }
+        keys.items[j] = key;
+        buckets.items[j] = bucket;
+    }
+    const out = a.alloc(zw.ui.view.GroupSpec, keys.items.len) catch return &.{};
+    for (out, 0..) |*g, idx| {
+        const key_buf = a.alloc(u8, 1) catch return &.{};
+        key_buf[0] = keys.items[idx];
+        g.* = .{ .key = key_buf, .items = buckets.items[idx].items };
+    }
+    return out;
+}
+
 const drag_right_contacts = [_]LvContact{
     .{ .first = "John", .last = "Doe", .company = "ABC Printers" },
     .{ .first = "Jane", .last = "Doe", .company = "XYZ Refrigerators" },
@@ -734,13 +770,7 @@ pub fn view(st: *const State, p: Props, ctx: *zw.ui.component.ViewCtx(Msg)) View
         .source_open = s.source_open,
     }, wrap);
 
-    const groups = a.alloc(zw.ui.view.GroupSpec, 6) catch return fallback;
-    groups[0] = .{ .key = "A", .items = &.{ "Amber Rodriguez", "Amari Rivera" } };
-    groups[1] = .{ .key = "H", .items = &.{"Henry Ross"} };
-    groups[2] = .{ .key = "J", .items = &.{"Jessie Irwin"} };
-    groups[3] = .{ .key = "K", .items = &.{"Kendall Collins"} };
-    groups[4] = .{ .key = "Q", .items = &.{"Quinn Campbell"} };
-    groups[5] = .{ .key = "V", .items = &.{ "Victoria Burke", "Vance DeLeon" } };
+    const groups = buildGroups(a);
     const grouped_panel: []const u8 = if (st.grouped_sticky) "items_stack:v|sticky" else "items_stack:v";
     var grouped_list = ctx.listViewFull(&names, .{
         .items_panel = grouped_panel,

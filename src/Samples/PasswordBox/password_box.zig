@@ -1,6 +1,7 @@
 const std = @import("std");
 
 const zw = @import("zig_winui_reactor");
+const sample_def = @import("../../sample_def.zig");
 
 const ce = @import("../../control_example.zig");
 const model = @import("../../model.zig");
@@ -95,21 +96,21 @@ pub fn view(st: *const State, p: Props, ctx: *zw.ui.component.ViewCtx(Msg)) View
 
     const cards = a.alloc(View, 3) catch return model.pageAs(Msg, ctx, s, "", "", &.{}, wrap);
     cards[0] = ce.renderAs(Msg, ctx, .{
-        .header = "A simple PasswordBox.",
+        .header = sample_def.section(source_simple, "header"),
         .example = row1,
-        .source = source_simple,
+        .source = sample_def.section(source_simple, "xaml"),
         .source_open = s.source_open,
     }, wrap);
     cards[1] = ce.renderAs(Msg, ctx, .{
-        .header = "A PasswordBox with header, placeholder text and custom character.",
+        .header = sample_def.section(source_header, "header"),
         .example = box2,
-        .source = source_header,
+        .source = sample_def.section(source_header, "xaml"),
         .source_open = s.source_open,
     }, wrap);
     cards[2] = ce.renderAs(Msg, ctx, .{
-        .header = "A PasswordBox with reveal mode.",
+        .header = sample_def.section(source_reveal, "header"),
         .example = reveal_row,
-        .source = source_reveal,
+        .source = sample_def.section(source_reveal, "xaml"),
         .source_open = s.source_open,
     }, wrap);
     return model.pageAs(Msg, ctx, s, "PasswordBox", "A user can enter a single line of non-wrapping text in a PasswordBox control. The text is masked by characters that you can specify by using the PasswordChar property, and you can specify the maximum number of characters that the user can enter by setting the MaxLength property.", cards, wrap);

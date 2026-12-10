@@ -1,3 +1,6 @@
+--- header
+A DatePicker with day formatted and year hidden.
+--- xaml
 <StackPanel Orientation="Horizontal">
     <DatePicker DayFormat="{day.integer} ({dayofweek.abbreviated})" YearVisible="False" />
     <TextBlock Style="{StaticResource BodyTextBlockStyle}" />

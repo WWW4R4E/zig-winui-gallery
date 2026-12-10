@@ -1,3 +1,6 @@
+--- header
+Swipe left to invoke an execute
+--- xaml
 <Border>
     <Border.Resources>
         <FontIconSource x:Key="DeleteIcon" Glyph="&#xE74D;"/>

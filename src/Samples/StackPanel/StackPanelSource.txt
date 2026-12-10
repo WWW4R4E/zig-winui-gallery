@@ -1,3 +1,6 @@
+--- header
+A StackPanel control.
+--- xaml
 <StackPanel
     Orientation="$(Orientation)"
     Spacing="$(Spacing)">

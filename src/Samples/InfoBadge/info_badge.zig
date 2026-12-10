@@ -1,4 +1,5 @@
 const zw = @import("zig_winui_reactor");
+const sample_def = @import("../../sample_def.zig");
 
 const ce = @import("../../control_example.zig");
 const model = @import("../../model.zig");
@@ -154,9 +155,9 @@ pub fn view(st: *const State, p: Props, ctx: *zw.ui.component.ViewCtx(Msg)) View
     const options4 = ctx.vstack(0, &.{value_nb}).styled(.{ .width = 160 });
 
     const cards = a.alloc(View, 4) catch return model.pageAs(Msg, ctx, s, "", "", &.{}, wrap);
-    cards[0] = ce.renderAs(Msg, ctx, .{ .header = "InfoBadge embedded in NavigationView", .example = nv, .options = options1, .horizontal_content_alignment = .stretch, .source = src1, .source_open = s.source_open }, wrap);
-    cards[1] = ce.renderAs(Msg, ctx, .{ .header = "Different InfoBadge Styles", .example = styles, .options = options2, .horizontal_content_alignment = .stretch, .source = src2, .source_open = s.source_open }, wrap);
-    cards[2] = ce.renderAs(Msg, ctx, .{ .header = "Placing an InfoBadge Inside Another Control", .example = refresh_btn, .horizontal_content_alignment = .stretch, .source = src3, .source_open = s.source_open }, wrap);
-    cards[3] = ce.renderAs(Msg, ctx, .{ .header = "InfoBadge with Dynamic Value", .example = dynamic, .options = options4, .horizontal_content_alignment = .stretch, .source = src4, .source_open = s.source_open }, wrap);
+    cards[0] = ce.renderAs(Msg, ctx, .{ .header = sample_def.section(src1, "header"), .example = nv, .options = options1, .horizontal_content_alignment = .stretch, .source = sample_def.section(src1, "xaml"), .source_open = s.source_open }, wrap);
+    cards[1] = ce.renderAs(Msg, ctx, .{ .header = sample_def.section(src2, "header"), .example = styles, .options = options2, .horizontal_content_alignment = .stretch, .source = sample_def.section(src2, "xaml"), .source_open = s.source_open }, wrap);
+    cards[2] = ce.renderAs(Msg, ctx, .{ .header = sample_def.section(src3, "header"), .example = refresh_btn, .horizontal_content_alignment = .stretch, .source = sample_def.section(src3, "xaml"), .source_open = s.source_open }, wrap);
+    cards[3] = ce.renderAs(Msg, ctx, .{ .header = sample_def.section(src4, "header"), .example = dynamic, .options = options4, .horizontal_content_alignment = .stretch, .source = sample_def.section(src4, "xaml"), .source_open = s.source_open }, wrap);
     return model.pageAs(Msg, ctx, s, "InfoBadge", "Badging is a non-intrusive and intuitive way to display notifications or bring focus to an area within an app - whether that be for notifications, indicating new content, or showing an alert.", cards, wrap);
 }

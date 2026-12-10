@@ -1,2 +1,5 @@
+--- header
+Binding to a property in code-behind
+--- xaml
 // {x:Bind GreetingMessage} -> static State value (no event needed)
 ctx.text("Hello, WinUI 3!").styled(.{ .font_size = 24, .h_align = .center, .v_align = .center })

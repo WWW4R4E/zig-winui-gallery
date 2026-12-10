@@ -1,4 +1,5 @@
 const zw = @import("zig_winui_reactor");
+const sample_def = @import("../../sample_def.zig");
 
 const ce = @import("../../control_example.zig");
 const model = @import("../../model.zig");
@@ -70,10 +71,10 @@ pub fn view(st: *const State, p: Props, ctx: *zw.ui.component.ViewCtx(Msg)) View
     }).styled(.{ .height = 400, .h_align = .stretch });
 
     const example = ce.renderAs(Msg, ctx, .{
-        .header = "Showing a pin on the map",
+        .header = sample_def.section(@embedFile("MapControlShowingAPinOnTheMap.txt"), "header"),
         .example = ctx.vstack(12, &.{ row, map }),
         .horizontal_content_alignment = .stretch,
-        .source = @embedFile("MapControlShowingAPinOnTheMap.txt"),
+        .source = sample_def.section(@embedFile("MapControlShowingAPinOnTheMap.txt"), "xaml"),
         .source_open = s.source_open,
     }, wrap);
 

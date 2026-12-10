@@ -1,1 +1,4 @@
+--- header
+Showing a pin on the map
+--- xaml
 <MapControl x:Name="map1" MapServiceToken="MapServiceToken" Height="600"/>

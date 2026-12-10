@@ -1,3 +1,6 @@
+--- header
+A simple FlipView with items declared inline.
+--- xaml
 <FlipView MaxWidth="400" Height="270"
           AutomationProperties.AutomationControlType="List"
           AutomationProperties.LocalizedControlType="list">

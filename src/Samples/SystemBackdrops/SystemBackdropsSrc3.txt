@@ -1,3 +1,6 @@
+--- header
+DesktopAcrylicController
+--- xaml
 // DesktopAcrylicController: same customization properties as MicaController
 // Kind: Base (default, darker) / Thin (lighter, more transparent)
 // DesktopAcrylicBackdrop always uses Base; Thin needs the controller.

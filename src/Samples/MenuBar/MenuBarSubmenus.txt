@@ -1,3 +1,6 @@
+--- header
+MenuBar with submenus, separators, and radio items
+--- xaml
 <MenuBar>
     <MenuBarItem Title="File">
         <MenuFlyoutSubItem Text="New">

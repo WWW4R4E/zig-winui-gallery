@@ -1,6 +1,7 @@
 const std = @import("std");
 
 const zw = @import("zig_winui_reactor");
+const sample_def = @import("../../sample_def.zig");
 const RefSlot = zw.ui.ir.RefSlot;
 const scroll = zw.ui.adapter.scroll_view_scroll;
 const zoom = zw.ui.adapter.scroll_view_zoom;
@@ -306,10 +307,10 @@ pub fn view(st: *const State, p: Props, ctx: *zw.ui.component.ViewCtx(Msg)) View
         combo(ctx, &.{ "Auto", "Visible", "Hidden" }, "sv-vsbv", vBarVisibilityMsg, 0, 7, "vertical scroll bar visibility"),
     }, 200);
     cards[0] = ce.renderAs(Msg, ctx, .{
-        .header = "Content inside of a ScrollView.",
+        .header = sample_def.section(source1, "header"),
         .example = ctx.vstack(16, &.{ desc1, sv1 }),
         .options = options1,
-        .source = source1,
+        .source = sample_def.section(source1, "xaml"),
         .source_open = s.source_open,
     }, wrap);
 
@@ -341,10 +342,10 @@ pub fn view(st: *const State, p: Props, ctx: *zw.ui.component.ViewCtx(Msg)) View
         }, 0, "vertical velocity"),
     }, 200);
     cards[1] = ce.renderAs(Msg, ctx, .{
-        .header = "Constant velocity scrolling.",
+        .header = sample_def.section(source2, "header"),
         .example = ctx.vstack(16, &.{ desc2, sv2 }),
         .options = options2,
-        .source = source2,
+        .source = sample_def.section(source2, "xaml"),
         .source_open = s.source_open,
     }, wrap);
 
@@ -396,10 +397,10 @@ pub fn view(st: *const State, p: Props, ctx: *zw.ui.component.ViewCtx(Msg)) View
         }),
     }, 320);
     cards[2] = ce.renderAs(Msg, ctx, .{
-        .header = "Programmatic scroll with custom animation.",
+        .header = sample_def.section(source3, "header"),
         .example = ctx.vstack(16, &.{ desc3, sv3 }),
         .options = options3,
-        .source = source3,
+        .source = sample_def.section(source3, "xaml"),
         .source_open = s.source_open,
     }, wrap);
 

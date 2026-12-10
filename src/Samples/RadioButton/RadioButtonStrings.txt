@@ -1,3 +1,6 @@
+--- header
+Two RadioButtons controls with strings as options.
+--- xaml
 <RadioButtons x:Name="BackgroundRadioButtons" SelectedIndex="$(BackgroundRadioButtonsSubstitution)"  MaxColumns="3" Header="Background" SelectionChanged="BackgroundColor_SelectionChanged">
     <x:String>Green</x:String>
     <x:String>Yellow</x:String>

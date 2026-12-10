@@ -1,3 +1,6 @@
+--- header
+A closable InfoBar with options to change its Severity.
+--- xaml
 <InfoBar Title="Title" IsOpen="True"
          Message="Essential app message for your users to be informed of, acknowledge, or take action on."
          Severity="Informational" />

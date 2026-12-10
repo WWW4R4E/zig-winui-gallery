@@ -1,6 +1,7 @@
 const std = @import("std");
 
 const zw = @import("zig_winui_reactor");
+const sample_def = @import("../../sample_def.zig");
 
 const ce = @import("../../control_example.zig");
 const model = @import("../../model.zig");
@@ -41,9 +42,63 @@ const source_vertical = @embedFile("FlipViewVertical.txt");
 
 const image_names = [_][]const u8{ "Cliff", "Grapes", "Rainier", "Sunset", "Valley" };
 
-const bound_titles = [_][]const u8{
-    "Resources", "Style", "Binding", "Templates", "Custom & User Controls",
+const json_text = @import("build_options").control_info_data;
+
+const BoundItem = struct {
+    title: []const u8,
+    image: []const u8,
 };
+
+const BoundJson = struct {
+    Groups: []const GroupJson,
+    const GroupJson = struct {
+        Items: []const ItemJson,
+        const ItemJson = struct {
+            Title: []const u8,
+            ImagePath: ?[]const u8 = null,
+        };
+    };
+};
+
+var cached_bound: ?[]const BoundItem = null;
+
+fn boundItems() []const BoundItem {
+    if (cached_bound) |c| return c;
+    const a = std.heap.page_allocator;
+    const parsed = std.json.parseFromSliceLeaky(BoundJson, a, json_text, .{
+        .ignore_unknown_fields = true,
+    }) catch |e| std.debug.panic("flip_view: parse ControlInfoData.json failed: {s}", .{@errorName(e)});
+    var items = std.ArrayListUnmanaged(BoundItem).empty;
+    var groups: usize = 0;
+    for (parsed.Groups) |g| {
+        if (groups == 3) break;
+        for (g.Items) |it| items.append(a, .{
+            .title = it.Title,
+            .image = if (it.ImagePath) |p| std.fs.path.basename(p) else "Placeholder.png",
+        }) catch oom();
+        groups += 1;
+    }
+    cached_bound = items.items;
+    return items.items;
+}
+
+fn boundTitles(a: std.mem.Allocator) ![]const []const u8 {
+    const items = boundItems();
+    const titles = try a.alloc([]const u8, items.len);
+    for (items, 0..) |it, i| titles[i] = it.title;
+    return titles;
+}
+
+fn boundImage(title: []const u8) []const u8 {
+    for (boundItems()) |it| {
+        if (std.mem.eql(u8, it.title, title)) return it.image;
+    }
+    return "Placeholder.png";
+}
+
+fn oom() noreturn {
+    std.debug.panic("flip_view: out of memory", .{});
+}
 
 fn imageCell(app: *anyopaque, _: i32, name: []const u8, arena: std.mem.Allocator) anyerror!View {
     const s: *const model.State = @ptrCast(@alignCast(app));
@@ -55,10 +110,7 @@ fn imageCell(app: *anyopaque, _: i32, name: []const u8, arena: std.mem.Allocator
 fn boundCell(app: *anyopaque, _: i32, title: []const u8, arena: std.mem.Allocator) anyerror!View {
     const s: *const model.State = @ptrCast(@alignCast(app));
     const gp = zw.ui.factories;
-    const icon = if (std.mem.eql(u8, title, "Custom & User Controls"))
-        "CustomControls.png"
-    else
-        "CodeTagIcon.png";
+    const icon = boundImage(title);
     const uri = try std.fmt.allocPrint(arena, "{s}ControlImages/{s}", .{ s.assets_base, icon });
     const img = gp.image(uri).styled(.{
         .width = 36,
@@ -98,15 +150,18 @@ pub fn view(st: *const State, p: Props, ctx: *zw.ui.component.ViewCtx(Msg)) View
     const app: *anyopaque = @ptrCast(@constCast(s));
     const image_builder: zw.ui.view.CellBuilder = .{ .ctx = app, .build = imageCell };
     const bound_builder: zw.ui.view.CellBuilder = .{ .ctx = app, .build = boundCell };
+    const bound_titles = boundTitles(a) catch return model.pageAs(Msg, ctx, s, "", "", &.{}, wrap);
 
     const flip_simple = ctx.flipView(.{ .items = &image_names, .item_template = image_builder }).styled(.{
         .height = 270,
         .max_width = 400,
+        .automation_control_type = .list,
         .localized_control_type = "list",
     });
-    const flip_bound = ctx.flipView(.{ .items = &bound_titles, .item_template = bound_builder }).styled(.{
+    const flip_bound = ctx.flipView(.{ .items = bound_titles, .item_template = bound_builder }).styled(.{
         .height = 180,
         .max_width = 400,
+        .automation_control_type = .list,
         .localized_control_type = "list",
         .border_brush = .{ .solid = 0xFF000000 },
         .border_thickness = .{ 1, 1, 1, 1 },
@@ -114,26 +169,27 @@ pub fn view(st: *const State, p: Props, ctx: *zw.ui.component.ViewCtx(Msg)) View
     const flip_vertical = ctx.flipView(.{ .items = &image_names, .item_template = image_builder, .items_panel = "virtualizing_stack:v" }).styled(.{
         .height = 270,
         .max_width = 400,
+        .automation_control_type = .list,
         .localized_control_type = "list",
     });
 
     const cards = a.alloc(View, 3) catch return model.pageAs(Msg, ctx, s, "", "", &.{}, wrap);
     cards[0] = ce.renderAs(Msg, ctx, .{
-        .header = "A simple FlipView with items declared inline.",
+        .header = sample_def.section(source_simple, "header"),
         .example = flip_simple,
-        .source = source_simple,
+        .source = sample_def.section(source_simple, "xaml"),
         .source_open = s.source_open,
     }, wrap);
     cards[1] = ce.renderAs(Msg, ctx, .{
-        .header = "A FlipView showing bound data with a data template.",
+        .header = sample_def.section(source_bound, "header"),
         .example = flip_bound,
-        .source = source_bound,
+        .source = sample_def.section(source_bound, "xaml"),
         .source_open = s.source_open,
     }, wrap);
     cards[2] = ce.renderAs(Msg, ctx, .{
-        .header = "Vertical FlipView",
+        .header = sample_def.section(source_vertical, "header"),
         .example = flip_vertical,
-        .source = source_vertical,
+        .source = sample_def.section(source_vertical, "xaml"),
         .source_open = s.source_open,
     }, wrap);
 

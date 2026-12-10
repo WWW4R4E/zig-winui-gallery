@@ -1,3 +1,4 @@
+const std = @import("std");
 const zw = @import("zig_winui_reactor");
 
 const ce = @import("../../control_example.zig");
@@ -23,6 +24,62 @@ const nodes_data = [_][]const u8{
     "Projects",
     "  Project Plan",
 };
+
+const explorer_folder_names = [_][]const u8{ "Documents", "Projects" };
+
+const explorer_tree = [_]zw.ui.ir.TreeNodeSpec{
+    .{
+        .key = "Documents",
+        .token = "Documents",
+        .is_expanded = true,
+        .children = &[_]zw.ui.ir.TreeNodeSpec{
+            .{ .key = "ProjectProposal", .token = "ProjectProposal" },
+            .{ .key = "BudgetReport", .token = "BudgetReport" },
+        },
+    },
+    .{
+        .key = "Projects",
+        .token = "Projects",
+        .is_expanded = true,
+        .children = &[_]zw.ui.ir.TreeNodeSpec{
+            .{ .key = "Project Plan", .token = "Project Plan" },
+        },
+    },
+};
+
+const ExplorerCellCtx = struct {
+    assets_base: []const u8 = "",
+    folder_names: []const []const u8 = &.{},
+};
+var explorer_cell_ctx: ExplorerCellCtx = .{};
+
+fn isExplorerFolder(name: []const u8) bool {
+    for (explorer_cell_ctx.folder_names) |folder| {
+        if (std.mem.eql(u8, name, folder)) return true;
+    }
+    return false;
+}
+
+fn explorerCell(
+    vc: *model.VCtx,
+    c: *ExplorerCellCtx,
+    _: i32,
+    text: []const u8,
+    arena: std.mem.Allocator,
+    _: zw.ui.view.CellPayload,
+) anyerror!View {
+    const label = vc.text(try arena.dupe(u8, text));
+    const spacer = vc.text("").styled(.{ .margin = .{ 0, 0, 10, 0 } });
+
+    if (isExplorerFolder(text)) {
+        const uri = try std.fmt.allocPrint(arena, "{s}SampleMedia/folder.png", .{c.assets_base});
+        const image = vc.image(uri).styled(.{ .width = 20 });
+        return vc.hstack(0, &.{ image, spacer, label });
+    }
+    const icon = vc.fontIcon(.{ .glyph = "\u{E8A5}" });
+    return vc.hstack(0, &.{ icon, spacer, label });
+}
+
 const source_drag_drop = @embedFile("TreeViewDragDrop.txt");
 const source_multi_selection = @embedFile("TreeViewMultiSelection.txt");
 const source_databinding = @embedFile("TreeViewDatabinding.txt");
@@ -60,6 +117,9 @@ pub fn view(st: *const State, p: Props, ctx: *zw.ui.component.ViewCtx(Msg)) View
 
     const s = p.g;
 
+    explorer_cell_ctx = .{ .assets_base = s.assets_base, .folder_names = &explorer_folder_names };
+    const explorer_builder = zw.ui.component.typedCellBuilderFor(model.Msg, ExplorerCellCtx, &explorer_cell_ctx, explorerCell);
+
     const tree1 = ctx.treeView(.{ .items = &nodes_windows, .selection_mode = .single, .can_drag_items = true, .can_reorder_items = true }).styled(.{
         .height = 280,
         .width = 360,
@@ -72,7 +132,13 @@ pub fn view(st: *const State, p: Props, ctx: *zw.ui.component.ViewCtx(Msg)) View
         .height = 200,
         .width = 360,
     });
-    const tree4 = ctx.treeView(.{ .items = &nodes_data, .selection_mode = .single, .can_drag_items = false, .can_reorder_items = false }).styled(.{
+    const tree4 = ctx.treeView(.{
+        .nodes = &explorer_tree,
+        .selection_mode = .single,
+        .can_drag_items = false,
+        .can_reorder_items = false,
+        .item_template = explorer_builder,
+    }).styled(.{
         .height = 200,
         .width = 360,
     });

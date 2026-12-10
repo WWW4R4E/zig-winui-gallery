@@ -1,4 +1,5 @@
 const zw = @import("zig_winui_reactor");
+const sample_def = @import("../../sample_def.zig");
 const gen = zw.generated;
 
 const ce = @import("../../control_example.zig");
@@ -86,9 +87,9 @@ pub fn view(st: *const State, p: Props, ctx: *zw.ui.component.ViewCtx(Msg)) View
         .on_content = "Sound On",
     }).styled(.{ .is_on = st.sound_on });
     cards[0] = ce.renderAs(Msg, ctx, .{
-        .header = "Toggling Sound",
+        .header = sample_def.section(@embedFile("SoundTogglingSound.txt"), "header"),
         .example = toggle,
-        .source = @embedFile("SoundTogglingSound.txt"),
+        .source = sample_def.section(@embedFile("SoundTogglingSound.txt"), "xaml"),
         .source_open = s.source_open,
     }, wrap);
 
@@ -104,9 +105,9 @@ pub fn view(st: *const State, p: Props, ctx: *zw.ui.component.ViewCtx(Msg)) View
         .margin = .{ 0, 5, 0, 0 },
     });
     cards[1] = ce.renderAs(Msg, ctx, .{
-        .header = "Toggling Spatial Audio",
+        .header = sample_def.section(@embedFile("SoundTogglingSpatialAudio.txt"), "header"),
         .example = ctx.vstack(0, &.{ spatial_box, spatial_note }),
-        .source = @embedFile("SoundTogglingSpatialAudio.txt"),
+        .source = sample_def.section(@embedFile("SoundTogglingSpatialAudio.txt"), "xaml"),
         .source_open = s.source_open,
     }, wrap);
 
@@ -119,9 +120,9 @@ pub fn view(st: *const State, p: Props, ctx: *zw.ui.component.ViewCtx(Msg)) View
         ).styled(.{ .element_sound_mode = .off });
     }
     cards[2] = ce.renderAs(Msg, ctx, .{
-        .header = "Play Specific System Sound",
+        .header = sample_def.section(@embedFile("SoundPlaySpecificSystemSound.txt"), "header"),
         .example = ctx.vstack(5, buttons),
-        .source = @embedFile("SoundPlaySpecificSystemSound.txt"),
+        .source = sample_def.section(@embedFile("SoundPlaySpecificSystemSound.txt"), "xaml"),
         .source_open = s.source_open,
     }, wrap);
 

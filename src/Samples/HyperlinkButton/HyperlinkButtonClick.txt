@@ -1,1 +1,4 @@
+--- header
+A hyperlink button that handles a Click event.
+--- xaml
 <HyperlinkButton Content="Go to ToggleButton" Click="GoToHyperlinkButton_Click" />

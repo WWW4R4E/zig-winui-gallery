@@ -1,3 +1,6 @@
+--- header
+Binding to a view model
+--- xaml
 // {Binding Title} / {Binding Description} with a ViewModel DataContext
 // -> MVU State fields set at creation (this page has no UI to mutate them)
 ctx.text("Welcome to WinUI 3").styled(.{ .font_size = 16 })

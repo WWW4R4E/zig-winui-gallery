@@ -1,3 +1,6 @@
+--- header
+A MenuFlyout with icons and Keyboard Accelerators.
+--- xaml
 <Button Content="Edit Options">
     <Button.Flyout>
         <MenuFlyout>

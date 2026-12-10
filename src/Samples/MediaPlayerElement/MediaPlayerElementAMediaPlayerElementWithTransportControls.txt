@@ -1,3 +1,6 @@
+--- header
+A MediaPlayerElement with transport controls.
+--- xaml
 <MediaPlayerElement Source="/Assets/SampleMedia/ladybug.wmv"
                     MaxWidth="400"
                     AutoPlay="False"

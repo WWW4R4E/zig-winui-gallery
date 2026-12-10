@@ -1,4 +1,5 @@
 const zw = @import("zig_winui_reactor");
+const sample_def = @import("../../sample_def.zig");
 const NavItemSpec = zw.ui.view.NavItemSpec;
 const NavIconSpec = zw.ui.ir.NavIconSpec;
 const Symbol = zw.generated.Symbol;
@@ -477,67 +478,67 @@ pub fn view(st: *const State, p: Props, ctx: *zw.ui.component.ViewCtx(Msg)) View
         return model.pageAs(Msg, ctx, s, "NavigationView", "", &.{}, wrap);
 
     cards[0] = ce.renderAs(Msg, ctx, .{
-        .header = "NavigationView with default PaneDisplayMode",
+        .header = sample_def.section(src1, "header"),
         .description = "If you have five or more equally important navigation categories that should prominently appear on larger window widths, consider using a left navigation pane.",
         .example = ex1,
-        .source = src1,
+        .source = sample_def.section(src1, "xaml"),
         .source_open = s.source_open,
         .horizontal_content_alignment = .stretch,
     }, wrap);
     cards[1] = ce.renderAs(Msg, ctx, .{
-        .header = "NavigationView with PaneDisplayMode set to Top",
+        .header = sample_def.section(src2, "header"),
         .description = "If you have equally important navigation categories that should be de-emphasized relative to the content of your app, consider using a top navigation pane.",
         .example = ex2,
-        .source = src2,
+        .source = sample_def.section(src2, "xaml"),
         .source_open = s.source_open,
         .horizontal_content_alignment = .stretch,
     }, wrap);
     cards[2] = ce.renderAs(Msg, ctx, .{
-        .header = "NavigationView that switches pane orientation based on window width",
+        .header = sample_def.section(src3, "header"),
         .description = "If you have equally important navigation categories and limited app content space, consider using a top navigation pane on larger window widths and a minimal left navigation pane on smaller window widths.",
         .example = ex3,
-        .source = src3,
+        .source = sample_def.section(src3, "xaml"),
         .source_open = s.source_open,
         .horizontal_content_alignment = .stretch,
     }, wrap);
     cards[3] = ce.renderAs(Msg, ctx, .{
-        .header = "Tying selection and focus - Tabs",
+        .header = sample_def.section(src4, "header"),
         .description = "For the tabs pattern, ensure that you unify selection and focus by setting the SelectionFollowsFocus property to Enabled. If using a Frame to swap out content, then navigating between items shouldn't be recorded into the Frame's navigation stack. Please see the C# in the sample below to understand how to do this.",
         .example = ex4,
-        .source = src4,
+        .source = sample_def.section(src4, "xaml"),
         .source_open = s.source_open,
         .horizontal_content_alignment = .stretch,
     }, wrap);
     cards[4] = ce.renderAs(Msg, ctx, .{
-        .header = "Data binding",
+        .header = sample_def.section(src5, "header"),
         .description = "When data binding, use the MenuItemsSource property to bind to an observable collection of items, and do not set the MenuItems property. In addition, set the MenuItemTemplate property and use a NavigationViewItem as the data template. If you wish to bind to the header content as well, use data template selectors via the MenuItemTemplateSelector property. ",
         .example = ex5,
-        .source = src5,
+        .source = sample_def.section(src5, "xaml"),
         .source_open = s.source_open,
         .horizontal_content_alignment = .stretch,
     }, wrap);
     cards[5] = ce.renderAs(Msg, ctx, .{
-        .header = "NavigationView with Footer Menu Items",
+        .header = sample_def.section(src6, "header"),
         .description = "You can add clickable menu items to the footer of your NavigationView that participate in the same selection model as items in the main menu. In Top PaneDisplayMode, these items will appear aligned to the right of the NavigationView. In Left PaneDisplayMode, these items will appear aligned to the bottom of the NavigationView. ",
         .example = ex6,
         .options = ex6_options,
-        .source = src6,
+        .source = sample_def.section(src6, "xaml"),
         .source_open = s.source_open,
         .horizontal_content_alignment = .stretch,
     }, wrap);
     cards[6] = ce.renderAs(Msg, ctx, .{
-        .header = "Hierarchical NavigationView",
+        .header = sample_def.section(src7, "header"),
         .example = ex7_body,
         .options = ex7_options,
-        .source = src7,
+        .source = sample_def.section(src7, "xaml"),
         .source_open = s.source_open,
         .horizontal_content_alignment = .stretch,
     }, wrap);
     cards[7] = ce.renderAs(Msg, ctx, .{
-        .header = "API in action",
+        .header = sample_def.section(src8, "header"),
         .example = ex8,
         .options = ex8_options,
-        .source = src8,
+        .source = sample_def.section(src8, "xaml"),
         .source_open = s.source_open,
         .horizontal_content_alignment = .stretch,
     }, wrap);

@@ -1,4 +1,5 @@
 const zw = @import("zig_winui_reactor");
+const sample_def = @import("../../sample_def.zig");
 const RefSlot = zw.ui.ir.RefSlot;
 const dlg = zw.ui.content_dialog;
 
@@ -112,17 +113,17 @@ pub fn view(st: *const State, p: Props, ctx: *zw.ui.component.ViewCtx(Msg)) View
 
     const cards = a.alloc(View, 2) catch return model.pageAs(Msg, ctx, s, "", "", &.{}, wrap);
     cards[0] = ce.renderAs(Msg, ctx, .{
-        .header = "A basic content dialog with content.",
+        .header = sample_def.section(src_basic, "header"),
         .example = ctx.ref(ctx.hstack(0, &.{btn0}), slot.value.?),
         .output = ctx.text(st.result_0),
-        .source = src_basic,
+        .source = sample_def.section(src_basic, "xaml"),
         .source_open = s.source_open,
     }, wrap);
     cards[1] = ce.renderAs(Msg, ctx, .{
-        .header = "A content dialog without a default button.",
+        .header = sample_def.section(src_no_default, "header"),
         .example = ctx.ref(ctx.hstack(0, &.{btn1}), slot.value.?),
         .output = ctx.text(st.result_1),
-        .source = src_no_default,
+        .source = sample_def.section(src_no_default, "xaml"),
         .source_open = s.source_open,
     }, wrap);
     return model.pageAs(Msg, ctx, s, "ContentDialog", "A dialog box that can be customized to contain any XAML content.", cards, wrap);

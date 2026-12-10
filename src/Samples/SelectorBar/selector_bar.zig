@@ -1,6 +1,7 @@
 const std = @import("std");
 
 const zw = @import("zig_winui_reactor");
+const sample_def = @import("../../sample_def.zig");
 const NavItemSpec = zw.ui.view.NavItemSpec;
 
 const ce = @import("../../control_example.zig");
@@ -80,9 +81,9 @@ pub fn view(st: *const State, p: Props, ctx: *zw.ui.component.ViewCtx(Msg)) View
     const s = p.g;
     const basic_bar = ctx.selectorBarWithIcons(.{}, &basic_items);
     const card1 = ce.renderAs(Msg, ctx, .{
-        .header = "A Basic SelectorBar",
+        .header = sample_def.section(source_basic, "header"),
         .example = basic_bar,
-        .source = source_basic,
+        .source = sample_def.section(source_basic, "xaml"),
     }, wrap);
 
     const page_bar = support.selectFirst(
@@ -99,9 +100,9 @@ pub fn view(st: *const State, p: Props, ctx: *zw.ui.component.ViewCtx(Msg)) View
     const scoped_page = ctx.scopedAuto(ScopedSamplePage, ScopedSamplePage.build, &scoped_sample);
     const example2 = ctx.vstack(0, &.{ page_bar, scoped_page });
     const card2 = ce.renderAs(Msg, ctx, .{
-        .header = "SelectorBar with Frame Slide Transitions",
+        .header = sample_def.section(source_frame, "header"),
         .example = example2,
-        .source = source_frame,
+        .source = sample_def.section(source_frame, "xaml"),
     }, wrap);
 
     const color_bar = support.selectFirst(
@@ -125,9 +126,9 @@ pub fn view(st: *const State, p: Props, ctx: *zw.ui.component.ViewCtx(Msg)) View
     });
     const example3 = ctx.vstack(0, &.{ color_bar, items_view });
     const card3 = ce.renderAs(Msg, ctx, .{
-        .header = "SelectorBar Displaying Different Collections Using ItemsView",
+        .header = sample_def.section(source_collections, "header"),
         .example = example3,
-        .source = source_collections,
+        .source = sample_def.section(source_collections, "xaml"),
     }, wrap);
 
     return model.pageAs(Msg, ctx, s, "SelectorBar", page_description, &.{ card1, card2, card3 }, wrap);

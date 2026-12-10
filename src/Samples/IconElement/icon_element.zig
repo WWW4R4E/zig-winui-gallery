@@ -1,4 +1,5 @@
 const zw = @import("zig_winui_reactor");
+const sample_def = @import("../../sample_def.zig");
 
 const ce = @import("../../control_example.zig");
 const model = @import("../../model.zig");
@@ -71,7 +72,7 @@ pub fn view(st: *const State, p: Props, ctx: *zw.ui.component.ViewCtx(Msg)) View
     ).styled(.{ .is_checked = if (st.icon_monochrome) .checked else .unchecked });
 
     const font_btn = ctx.buttonWith(
-        ctx.fontIcon(.{ .glyph = "\u{E790}", .font_size = 20 }),
+        ctx.fontIcon(.{ .glyph = "\u{E790}", .font_family = "Segoe MDL2 Assets", .font_size = 20 }),
         null,
     ).styled(.{ .automation_name = "ExampleButton1" });
 
@@ -100,55 +101,55 @@ pub fn view(st: *const State, p: Props, ctx: *zw.ui.component.ViewCtx(Msg)) View
 
     const cards = a.alloc(View, 6) catch return model.pageAs(Msg, ctx, s, "", "", &.{}, wrap);
     cards[0] = ce.renderAs(Msg, ctx, .{
-        .header = "A BitmapIcon with a multicolor bitmap image",
+        .header = sample_def.section(src_bitmap, "header"),
         .example = ctx.vstack(0, &.{
             note(ctx, "The ShowAsMonochrome property (true by default) will result in a solid block of the foreground color if the property is set to true and the icon is more than one color. This behavior can be ignored by setting the ShowAsMonochrome property to false."),
             bitmap,
         }),
         .options = mono_check,
-        .source = src_bitmap,
+        .source = sample_def.section(src_bitmap, "xaml"),
         .source_open = s.source_open,
     }, wrap);
     cards[1] = ce.renderAs(Msg, ctx, .{
-        .header = "A FontIcon using a glyph from a specific font family in a button",
+        .header = sample_def.section(src_font, "header"),
         .example = ctx.vstack(0, &.{
             note(ctx, "Use FontIcon as the icon for a control if you want to specify a Glyph value from a FontFamily. Windows 10 uses the Segoe MDL2 Assets FontFamily and that is what this example is showing."),
             font_btn,
         }),
-        .source = src_font,
+        .source = sample_def.section(src_font, "xaml"),
         .source_open = s.source_open,
     }, wrap);
     cards[2] = ce.renderAs(Msg, ctx, .{
-        .header = "A ImageIcon using a bitmap image in a button",
+        .header = sample_def.section(src_image_png, "header"),
         .example = ctx.vstack(0, &.{
             note(ctx, "To use an ImageIcon as the icon for a control, you can set image that has a file format supported by the Image class. The two examples here show a PNG and SVG image as the icon."),
             png_btn,
         }),
-        .source = src_image_png,
+        .source = sample_def.section(src_image_png, "xaml"),
         .source_open = s.source_open,
     }, wrap);
     cards[3] = ce.renderAs(Msg, ctx, .{
-        .header = "A ImageIcon using a SVG image in a button",
+        .header = sample_def.section(src_image_svg, "header"),
         .example = svg_btn,
-        .source = src_image_svg,
+        .source = sample_def.section(src_image_svg, "xaml"),
         .source_open = s.source_open,
     }, wrap);
     cards[4] = ce.renderAs(Msg, ctx, .{
-        .header = "A PathIcon in a button",
+        .header = sample_def.section(src_path, "header"),
         .example = ctx.vstack(0, &.{
             note(ctx, "To use a PathIcon as the icon for a control, you specify the path data of the image you are trying to display. The path data draws a series of connected lines and curves."),
             path_btn,
         }),
-        .source = src_path,
+        .source = sample_def.section(src_path, "xaml"),
         .source_open = s.source_open,
     }, wrap);
     cards[5] = ce.renderAs(Msg, ctx, .{
-        .header = "A SymbolIcon in a button",
+        .header = sample_def.section(src_symbol, "header"),
         .example = ctx.vstack(0, &.{
             note(ctx, "To use a SymbolIcon as the icon for a control, you specify the enum value for the glyph you would like to display. SymbolIcon's enum is based off of icons from the Segoe MDL2 font used by Windows 10."),
             accept_btn,
         }),
-        .source = src_symbol,
+        .source = sample_def.section(src_symbol, "xaml"),
         .source_open = s.source_open,
     }, wrap);
     return model.pageAs(Msg, ctx, s, "IconElement", "Represents icon controls that use different image types as its content.", cards, wrap);

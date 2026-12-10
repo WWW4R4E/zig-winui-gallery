@@ -1,6 +1,7 @@
 const std = @import("std");
 
 const zw = @import("zig_winui_reactor");
+const sample_def = @import("../../sample_def.zig");
 const RefSlot = zw.ui.ir.RefSlot;
 
 const ce = @import("../../control_example.zig");
@@ -251,10 +252,10 @@ pub fn view(st: *const State, p: Props, ctx: *zw.ui.component.ViewCtx(Msg)) View
     }).styled(.{ .width = 240, .min_height = 96 }), editor_slot.value.?);
 
     cards[0] = ce.renderAs(Msg, ctx, .{
-        .header = "A SplitButton controlling text color in a RichEditBox",
+        .header = sample_def.section(source_color, "header"),
         .example = example1,
         .options = editor,
-        .source = source_color,
+        .source = sample_def.section(source_color, "xaml"),
         .source_open = s.source_open,
     }, wrap);
 
@@ -304,9 +305,9 @@ pub fn view(st: *const State, p: Props, ctx: *zw.ui.component.ViewCtx(Msg)) View
     }), text_button_slot.value.?);
 
     cards[1] = ce.renderAs(Msg, ctx, .{
-        .header = "A SplitButton with text",
+        .header = sample_def.section(source_text, "header"),
         .example = text_button,
-        .source = source_text,
+        .source = sample_def.section(source_text, "xaml"),
         .source_open = s.source_open,
     }, wrap);
 

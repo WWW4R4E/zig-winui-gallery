@@ -1,3 +1,6 @@
+--- header
+Backdrop types
+--- xaml
 <!-- Mica -->
 <Window.SystemBackdrop><MicaBackdrop /></Window.SystemBackdrop>
 <!-- Mica Alt -->

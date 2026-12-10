@@ -1,6 +1,7 @@
 const std = @import("std");
 
 const zw = @import("zig_winui_reactor");
+const sample_def = @import("../../sample_def.zig");
 
 const ce = @import("../../control_example.zig");
 const model = @import("../../model.zig");
@@ -9,19 +10,30 @@ pub const Props = @import("../../page_components.zig").Props;
 
 pub const State = struct {
     send: *const fn (model.Msg) void,
-    rows: []const []const u8 = &.{ "List item 1", "List item 2", "List item 3", "List item 4", "List item 5" },
+    rows: []const []const u8 = &.{
+        "List item 0", "List item 1", "List item 2", "List item 3",
+        "List item 4", "List item 5", "List item 6", "List item 7",
+        "List item 8", "List item 9", "List item 10", "List item 11",
+        "List item 12", "List item 13", "List item 14",
+    },
     cells: *RowCellsCtx,
+    selected: i32 = -1,
 };
 
 pub const Msg = union(enum) {
     mb_click,
     su_delete: usize,
-    su_delete_first,
+    su_selected: i32,
+    su_delete_selected,
     root: model.Msg,
 };
 
 fn wrap(m: model.Msg) Msg {
     return .{ .root = m };
+}
+
+fn makeSelected(index: i32) Msg {
+    return .{ .su_selected = index };
 }
 
 pub fn create(p: Props, _: *anyopaque) !State {
@@ -30,18 +42,22 @@ pub fn create(p: Props, _: *anyopaque) !State {
     return .{ .send = p.send, .cells = cells };
 }
 
+fn deleteRow(st: *State, i: usize) void {
+    if (i >= st.rows.len) return;
+    var list = std.ArrayListUnmanaged([]const u8).empty;
+    for (st.rows, 0..) |r, j| if (j != i) list.append(std.heap.page_allocator, r) catch {};
+    st.rows = list.items;
+    if (st.selected >= @as(i32, @intCast(st.rows.len))) st.selected = -1;
+}
+
 pub fn update(st: *State, m: Msg, _: *anyopaque) void {
     switch (m) {
         .mb_click => {},
-        .su_delete => |i| {
-            if (i < st.rows.len) {
-                var list = std.ArrayListUnmanaged([]const u8).empty;
-                for (st.rows, 0..) |r, j| if (j != i) list.append(std.heap.page_allocator, r) catch {};
-                st.rows = list.items;
-            }
-        },
-        .su_delete_first => {
-            if (st.rows.len > 0) st.rows = st.rows[1..];
+        .su_delete => |i| deleteRow(st, i),
+        .su_selected => |i| st.selected = i,
+        .su_delete_selected => {
+            if (st.selected >= 0) deleteRow(st, @intCast(st.selected));
+            st.selected = -1;
         },
         .root => |rm| st.send(rm),
     }
@@ -66,7 +82,7 @@ const RowCellsCtx = struct {
     event_slices: [32][]const zw.ui.view.View.GeneratedEvent = undefined,
 };
 
-const delete_glyph = "\u{E107}";
+const delete_glyph = "\u{E74D}";
 const g_delete_props = [_]zw.ui.ir.GeneratedProp{
     .{
         .slot = zw.ui.generated_controls.Prop.app_bar_button.label,
@@ -107,10 +123,22 @@ fn rowCell(raw: *anyopaque, index: i32, row: []const u8, arena: std.mem.Allocato
         .descriptor = zw.ui.generated_controls.Desc.swipe_control,
         .children = @as(*const [1]zw.ui.view.GeneratedChild, child),
     } };
+
+    const flyout_items = try arena.alloc(zw.ui.ir.MenuItemSpec, 1);
+    flyout_items[0] = .{
+        .text = "Delete",
+        .glyph = delete_glyph,
+        .accelerators = &.{zw.ui.ir.accelerator(46, 0)},
+        .click = if (index >= 0 and index < c.events.len)
+            zw.ui.view.toHandlerRef(c.events[@intCast(index)][0].action.?)
+        else
+            null,
+    };
+
     return swipe.styled(.{
         .height = 60,
         .border_thickness = .{ 0, 0, 0, 0 },
-    });
+    }).withContextFlyout(flyout_items);
 }
 
 pub fn view(st: *const State, p: Props, ctx: *zw.ui.component.ViewCtx(Msg)) View {
@@ -124,7 +152,7 @@ pub fn view(st: *const State, p: Props, ctx: *zw.ui.component.ViewCtx(Msg)) View
     file_items[2] = .{ .text = "Save", .click = ctx.bindAuto(.mb_click) };
     file_items[3] = .{ .text = "Exit", .click = ctx.bindAuto(.mb_click) };
     const edit_items = a.alloc(model.MenuItemSpec, 1) catch return model.pageAs(Msg, ctx, s, "", "", &.{}, wrap);
-    edit_items[0] = .{ .text = "Delete", .glyph = delete_glyph, .click = ctx.bindAuto(.su_delete_first) };
+    edit_items[0] = .{ .text = "Delete", .glyph = delete_glyph, .accelerators = &.{zw.ui.ir.accelerator(46, 0)}, .click = ctx.bindAuto(.su_delete_selected) };
     const help_items = a.alloc(model.MenuItemSpec, 1) catch return model.pageAs(Msg, ctx, s, "", "", &.{}, wrap);
     help_items[0] = .{ .text = "About", .click = ctx.bindAuto(.mb_click) };
 
@@ -146,7 +174,7 @@ pub fn view(st: *const State, p: Props, ctx: *zw.ui.component.ViewCtx(Msg)) View
     const list = ctx.listViewWithCells(st.rows, .{
         .ctx = st.cells,
         .build = rowCell,
-    }, 1, null).styled(.{
+    }, 1, ctx.selectionChanged("su-selection", makeSelected).action).styled(.{
         .height = 500,
         .h_align = .stretch,
     });
@@ -163,9 +191,9 @@ pub fn view(st: *const State, p: Props, ctx: *zw.ui.component.ViewCtx(Msg)) View
 
     const cards = a.alloc(View, 1) catch return model.pageAs(Msg, ctx, s, "", "", &.{}, wrap);
     cards[0] = ce.renderAs(Msg, ctx, .{
-        .header = "Exposing a command in multiple controls using StandardUICommand",
+        .header = sample_def.section(source, "header"),
         .example = example,
-        .source = source,
+        .source = sample_def.section(source, "xaml"),
         .source_open = s.source_open,
         .horizontal_content_alignment = .stretch,
     }, wrap);

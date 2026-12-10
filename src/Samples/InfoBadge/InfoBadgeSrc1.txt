@@ -1,3 +1,6 @@
+--- header
+InfoBadge embedded in NavigationView
+--- xaml
 <NavigationView Height="300" PaneDisplayMode="Left">
     <NavigationView.MenuItems>
         <NavigationViewItem Content="Home" Icon="Home" />

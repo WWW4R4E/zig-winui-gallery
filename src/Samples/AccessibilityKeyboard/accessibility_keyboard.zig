@@ -208,6 +208,15 @@ fn kbKeyUp(_: model.PayloadSink, args: ?*anyopaque) Msg {
     return .{ .key_up = zw.ui.read.keyOf(args) };
 }
 
+fn accelColor(s: model.read.AcceleratorSnapshot) Msg {
+    return switch (s.key) {
+        82 => .color_red,
+        66 => .color_blue,
+        71 => .color_chartreuse,
+        else => .{ .root = .nav_noop },
+    };
+}
+
 fn autoTabDemo(ctx: anytype) View {
     return ctx.vstack(4, &.{
         ctx.button("First", null),
@@ -292,10 +301,13 @@ fn acceleratorsDemo(ctx: anytype, st: *const State) View {
     });
     g.grid.column_spacing = 8;
     g.grid.row_spacing = 8;
-    var evs: [2]View.GeneratedEvent = undefined;
-    evs[0] = ctx.keyDownPayload("kb-keydown", kbKeyDown)[0];
-    evs[1] = ctx.keyUpPayload("kb-keyup", kbKeyUp)[0];
-    return ctx.withEvents(g.styled(.{ .padding = .{ 12, 12, 12, 12 } }), &evs);
+    var accel_view = g.styled(.{ .padding = .{ 12, 12, 12, 12 } });
+    accel_view = ctx.withKeyboardAccelerators(accel_view, &.{
+        zw.ui.ir.accelerator(82, 1),
+        zw.ui.ir.accelerator(66, 1),
+        zw.ui.ir.accelerator(71, 1),
+    });
+    return ctx.withEvents(accel_view, &ctx.keyboardAcceleratorInvokedPayload("kb-accelerators", accelColor));
 }
 
 fn accessKeysDemo(ctx: anytype) View {

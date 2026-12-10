@@ -1,3 +1,6 @@
+--- header
+Creating a reusable command with XamlUICommand
+--- xaml
 <Page.Resources>
     <XamlUICommand x:Name="CustomXamlUICommand" ExecuteRequested="CustomXamlUICommand_ExecuteRequested"
 	Description="This is a custom command" Label="Custom Command">

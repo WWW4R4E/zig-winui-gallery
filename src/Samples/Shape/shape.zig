@@ -1,4 +1,5 @@
 const zw = @import("zig_winui_reactor");
+const sample_def = @import("../../sample_def.zig");
 
 const ce = @import("../../control_example.zig");
 const model = @import("../../model.zig");
@@ -178,26 +179,26 @@ pub fn view(st: *const State, p: Props, ctx: *zw.ui.component.ViewCtx(Msg)) View
 
     const cards = a.alloc(View, 3) catch return model.pageAs(Msg, ctx, s, "", "", &.{}, wrap);
     cards[0] = ce.renderAs(Msg, ctx, .{
-        .header = "Ellipse",
+        .header = sample_def.section(src_ellipse, "header"),
         .example = ellipse_node,
         .options = ellipse_opts,
-        .source = src_ellipse,
+        .source = sample_def.section(src_ellipse, "xaml"),
         .source_open = s.source_open,
         .is_experimental = false,
     }, wrap);
     cards[1] = ce.renderAs(Msg, ctx, .{
-        .header = "Rectangle",
+        .header = sample_def.section(src_rect, "header"),
         .example = rect_node,
         .options = rect_opts,
-        .source = src_rect,
+        .source = sample_def.section(src_rect, "xaml"),
         .source_open = s.source_open,
         .is_experimental = false,
     }, wrap);
     cards[2] = ce.renderAs(Msg, ctx, .{
-        .header = "Polygon",
+        .header = sample_def.section(src_poly, "header"),
         .example = poly_canvas,
         .options = poly_opts,
-        .source = src_poly,
+        .source = sample_def.section(src_poly, "xaml"),
         .source_open = s.source_open,
         .is_experimental = false,
     }, wrap);

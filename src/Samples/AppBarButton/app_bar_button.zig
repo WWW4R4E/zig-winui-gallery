@@ -1,12 +1,12 @@
 const std = @import("std");
 
 const zw = @import("zig_winui_reactor");
+const sample_def = @import("../../sample_def.zig");
 
 const ce = @import("../../control_example.zig");
 const model = @import("../../model.zig");
 const View = model.View;
 pub const Props = @import("../../page_components.zig").Props;
-const sample_def = @import("../../sample_def.zig");
 
 pub const State = struct {
     send: *const fn (model.Msg) void,
@@ -71,47 +71,47 @@ pub fn view(st: *const State, p: Props, ctx: *zw.ui.component.ViewCtx(Msg)) View
     const cards = a.alloc(View, 6) catch return model.pageAs(Msg, ctx, s, "", "", &.{}, wrap);
 
     cards[0] = ce.renderAs(Msg, ctx, .{
-        .header = "An AppBarButton with a symbol icon.",
+        .header = sample_def.section(src_symbol, "header"),
         .example = iconExample(ctx, ctx.appBarButton(
             ctx.symbolIcon(.{ .symbol = .like }),
             .{ .label = "SymbolIcon", .on_click = ctx.bindAuto(.{ .done = 1 }) },
         ), (st.done & 1) != 0, "You clicked: Button1"),
-        .source = src_symbol,
+        .source = sample_def.section(src_symbol, "xaml"),
         .source_open = s.source_open,
     }, wrap);
 
     cards[1] = ce.renderAs(Msg, ctx, .{
-        .header = "An AppBarButton with a bitmap icon.",
+        .header = sample_def.section(src_bitmap, "header"),
         .example = iconExample(ctx, ctx.appBarButton(
-            ctx.bitmapIcon(.{ .uri_source = "ms-appx:///SampleMedia/Slices.png" }),
+            ctx.bitmapIcon(.{ .uri_source = "ms-appx:///SampleMedia/Slices2.png" }),
             .{ .label = "BitmapIcon", .on_click = ctx.bindAuto(.{ .done = 2 }) },
         ), (st.done & 2) != 0, "You clicked: Button2"),
-        .source = src_bitmap,
+        .source = sample_def.section(src_bitmap, "xaml"),
         .source_open = s.source_open,
     }, wrap);
 
     cards[2] = ce.renderAs(Msg, ctx, .{
-        .header = "An AppBarButton with a font icon.",
+        .header = sample_def.section(src_font, "header"),
         .example = iconExample(ctx, ctx.appBarButton(
             ctx.fontIcon(.{ .glyph = "\u{03A3}", .font_family = "Candara" }),
             .{ .label = "FontIcon", .on_click = ctx.bindAuto(.{ .done = 4 }) },
         ), (st.done & 4) != 0, "You clicked: Button3"),
-        .source = src_font,
+        .source = sample_def.section(src_font, "xaml"),
         .source_open = s.source_open,
     }, wrap);
 
     cards[3] = ce.renderAs(Msg, ctx, .{
-        .header = "An AppBarButton with a path icon.",
+        .header = sample_def.section(src_path, "header"),
         .example = iconExample(ctx, ctx.appBarButton(
             ctx.viewbox(ctx.pathIcon(.{ .data = path_data }), .{ .stretch = .uniform }),
             .{ .label = "PathIcon", .on_click = ctx.bindAuto(.{ .done = 8 }) },
         ), (st.done & 8) != 0, "You clicked: Button4"),
-        .source = src_path,
+        .source = sample_def.section(src_path, "xaml"),
         .source_open = s.source_open,
     }, wrap);
 
     cards[4] = ce.renderAs(Msg, ctx, .{
-        .header = "An AppBarButton with a KeyboardAccelerator",
+        .header = sample_def.section(src_accel, "header"),
         .example = iconExample(ctx, ctx.appBarButton(
             ctx.symbolIcon(.{ .symbol = .save }),
             .{
@@ -120,7 +120,7 @@ pub fn view(st: *const State, p: Props, ctx: *zw.ui.component.ViewCtx(Msg)) View
                 .keyboard_accelerator_text_override = "Ctrl+S",
             },
         ), (st.done & 16) != 0, "You clicked: Button5"),
-        .source = src_accel,
+        .source = sample_def.section(src_accel, "xaml"),
         .source_open = s.source_open,
     }, wrap);
 
@@ -135,9 +135,9 @@ pub fn view(st: *const State, p: Props, ctx: *zw.ui.component.ViewCtx(Msg)) View
         .{ .label = "Edit", .allow_focus_on_interaction = true },
     );
     cards[5] = ce.renderAs(Msg, ctx, .{
-        .header = "An AppBarButton that opens a Flyout containing an input control.",
+        .header = sample_def.section(src_flyout, "header"),
         .example = flyout_btn,
-        .source = src_flyout,
+        .source = sample_def.section(src_flyout, "xaml"),
         .source_open = s.source_open,
     }, wrap);
 

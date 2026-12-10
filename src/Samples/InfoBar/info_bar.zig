@@ -1,11 +1,11 @@
 const zw = @import("zig_winui_reactor");
+const sample_def = @import("../../sample_def.zig");
 
 const ce = @import("../../control_example.zig");
 const model = @import("../../model.zig");
 const g = model.gen_enums;
 const View = model.View;
 pub const Props = @import("../../page_components.zig").Props;
-const sample_def = @import("../../sample_def.zig");
 
 pub const State = struct {
     send: *const fn (model.Msg) void,
@@ -159,24 +159,24 @@ pub fn view(st: *const State, p: Props, ctx: *zw.ui.component.ViewCtx(Msg)) View
 
     const cards = a.alloc(View, 3) catch return model.pageAs(Msg, ctx, s, "", "", &.{}, wrap);
     cards[0] = ce.renderAs(Msg, ctx, .{
-        .header = "A closable InfoBar with options to change its Severity.",
+        .header = sample_def.section(src1, "header"),
         .example = ib1,
         .options = opts1,
-        .source = src1,
+        .source = sample_def.section(src1, "xaml"),
         .source_open = s.source_open,
     }, wrap);
     cards[1] = ce.renderAs(Msg, ctx, .{
-        .header = "A closable InfoBar with a long or short message and various buttons",
+        .header = sample_def.section(src2, "header"),
         .example = ib2,
         .options = opts2,
-        .source = src2,
+        .source = sample_def.section(src2, "xaml"),
         .source_open = s.source_open,
     }, wrap);
     cards[2] = ce.renderAs(Msg, ctx, .{
-        .header = "A closable InfoBar with options to display the close button and icon",
+        .header = sample_def.section(src3, "header"),
         .example = ib3,
         .options = opts3,
-        .source = src3,
+        .source = sample_def.section(src3, "xaml"),
         .source_open = s.source_open,
     }, wrap);
     return model.pageAs(Msg, ctx, s, "InfoBar", "Use an InfoBar control when a user should be informed of, acknowledge, or take action on a changed application state. By default the notification will remain in the content area until closed by the user but will not necessarily break user flow.", cards, wrap);

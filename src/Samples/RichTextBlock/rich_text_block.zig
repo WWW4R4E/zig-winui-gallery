@@ -1,6 +1,7 @@
 const std = @import("std");
 
 const zw = @import("zig_winui_reactor");
+const sample_def = @import("../../sample_def.zig");
 const RefSlot = zw.ui.ir.RefSlot;
 
 const ce = @import("../../control_example.zig");
@@ -149,28 +150,28 @@ pub fn view(st: *const State, p: Props, ctx: *zw.ui.component.ViewCtx(Msg)) View
 
     const cards = a.alloc(View, 4) catch return model.pageAs(Msg, ctx, s, "", "", &.{}, wrap);
     cards[0] = ce.renderAs(Msg, ctx, .{
-        .header = "A simple RichTextBlock.",
+        .header = sample_def.section(source_simple, "header"),
         .example = box1,
-        .source = source_simple,
+        .source = sample_def.section(source_simple, "xaml"),
         .source_open = false,
     }, wrap);
     cards[1] = ce.renderAs(Msg, ctx, .{
-        .header = "A RichTextBlock with a custom selection highlight color.",
+        .header = sample_def.section(source_highlight, "header"),
         .example = box2,
-        .source = source_highlight,
+        .source = sample_def.section(source_highlight, "xaml"),
         .source_open = false,
     }, wrap);
     cards[2] = ce.renderAs(Msg, ctx, .{
-        .header = "A RichTextBlock with overflow.",
+        .header = sample_def.section(source_overflow, "header"),
         .example = columns,
-        .source = source_overflow,
+        .source = sample_def.section(source_overflow, "xaml"),
         .source_open = false,
     }, wrap);
     cards[3] = ce.renderAs(Msg, ctx, .{
-        .header = "RichTextBlock with custom TextHighlighting",
+        .header = sample_def.section(source_custom_highlight, "header"),
         .example = box4,
         .options = color_options,
-        .source = source_custom_highlight,
+        .source = sample_def.section(source_custom_highlight, "xaml"),
         .source_open = false,
     }, wrap);
     return model.pageAs(Msg, ctx, s, "RichTextBlock", "RichTextBlock provides more advanced formatting features than the TextBlock control. You can apply character and paragraph formatting to the text in the RichTextBlock. For example, you can apply Bold, Italic, and Underline to any portion of the text in the control. You can use linked text containers (a RichTextBlock linked to RichTextBlockOverflow elements) to create advanced page layouts.", cards, wrap);

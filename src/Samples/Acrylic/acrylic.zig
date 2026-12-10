@@ -1,6 +1,7 @@
 const std = @import("std");
 
 const zw = @import("zig_winui_reactor");
+const sample_def = @import("../../sample_def.zig");
 const acrylic = zw.ui.brush_bridge;
 const RefSlot = zw.ui.ir.RefSlot;
 const HandlerRef = zw.ui.ir.HandlerRef;
@@ -14,7 +15,6 @@ const Theme = model.Theme;
 const nav_data = @import("../../nav_data.zig");
 pub const Props = @import("../../page_components.zig").Props;
 const rich_inline = @import("../../rich_inline.zig");
-const sample_def = @import("../../sample_def.zig");
 
 pub const State = struct {
     send: *const fn (model.Msg) void,
@@ -90,41 +90,34 @@ fn parseArgb(hex: []const u8) u32 {
     return v;
 }
 
-fn colorCell(_: *anyopaque, _: i32, text: []const u8, arena: std.mem.Allocator) anyerror!View {
+fn colorCell(
+    vc: *model.VCtx,
+    _: *u8,
+    _: i32,
+    text: []const u8,
+    arena: std.mem.Allocator,
+    _: zw.ui.view.CellPayload,
+) anyerror!View {
     const argb = parseArgb(text);
     const label = try arena.dupe(u8, text);
 
-    const rect_props = try arena.alloc(zw.ui.view.GeneratedProp, 3);
-    rect_props[0] = .{ .slot = 0, .value = .{ .number = 0 } };
-    rect_props[1] = .{ .slot = 1, .value = .{ .number = 0 } };
-    rect_props[2] = .{ .slot = 2, .value = .{ .number = 0 } };
-    const swatch: View = (View{ .generated = .{
-        .descriptor = zw.ui.generated_controls.Desc.rectangle,
-        .props = rect_props,
-    } }).styled(.{ .fill = .{ .solid = argb }, .width = 20, .height = 20 });
-
-    const label_view: View = (View{ .text = .{ .value = label } }).styled(.{
+    const swatch = vc.rectangle(.{}).styled(.{
+        .fill = .{ .solid = argb },
+        .width = 20,
+        .height = 20,
+    });
+    const label_view = vc.text(label).styled(.{
         .margin = .{ 4, 0, 0, 0 },
         .font_size = 14,
         .foreground = .{ .theme = Theme.primary_text },
     });
-
-    const panel_props = try arena.alloc(zw.ui.view.GeneratedProp, 2);
-    panel_props[0] = .{ .slot = 0, .value = .{ .number = 0 } };
-    panel_props[1] = .{ .slot = 1, .value = .{ .flag = 1 } };
-    const kids = try arena.alloc(View, 2);
-    kids[0] = swatch;
-    kids[1] = label_view;
-    const child = try arena.alloc(zw.ui.view.GeneratedChild, 1);
-    child[0] = .{ .slot = 0, .views = kids };
-    return (View{ .generated = .{
-        .descriptor = zw.ui.generated_controls.Desc.stack_panel,
-        .props = panel_props,
-        .children = child,
-    } }).styled(.{ .h_align = .left, .v_align = .center });
+    return vc.hstack(0, &.{ swatch, label_view }).styled(.{
+        .h_align = .left,
+        .v_align = .center,
+    });
 }
 
-const color_cell = CellBuilder{ .ctx = &color_cell_ctx, .build = colorCell };
+const color_cell = zw.ui.component.typedCellBuilderFor(model.Msg, u8, &color_cell_ctx, colorCell);
 
 const IntroCtx = struct {
     slot: *RefSlot,
@@ -333,23 +326,23 @@ pub fn view(st: *const State, p: Props, ctx: *zw.ui.component.ViewCtx(Msg)) View
     return model.pageAs(Msg, ctx, s, "AcrylicBrush", "A translucent material recommended for panel backgrounds.", &.{
         introBlock(ctx),
         ce.renderAs(Msg, ctx, .{
-            .header = "Default in-app acrylic brush.",
+            .header = sample_def.section(src_default, "header"),
             .example = example1_grid,
-            .source = src_default,
+            .source = sample_def.section(src_default, "xaml"),
             .source_open = s.source_open,
         }, wrap),
         ce.renderAs(Msg, ctx, .{
-            .header = "Custom acrylic in-app brush.",
+            .header = sample_def.section(src_custom, "header"),
             .example = example3_grid,
             .options = options3,
-            .source = src_custom,
+            .source = sample_def.section(src_custom, "xaml"),
             .source_open = s.source_open,
         }, wrap),
         ce.renderAs(Msg, ctx, .{
-            .header = "Luminosity with in-app Acrylic.",
+            .header = sample_def.section(src_luminosity, "header"),
             .example = example4_grid,
             .options = options4,
-            .source = src_luminosity,
+            .source = sample_def.section(src_luminosity, "xaml"),
             .source_open = s.source_open,
         }, wrap),
     }, wrap);

@@ -1,3 +1,6 @@
+--- header
+CommandBarFlyout for commands on an in-app object
+--- xaml
 <Page.Resources>
     <CommandBarFlyout Placement="Right" x:Name="CommandBarFlyout1">
         <AppBarButton Label="Share" Icon="Share" ToolTipService.ToolTip="Share" Click="OnElementClicked" />

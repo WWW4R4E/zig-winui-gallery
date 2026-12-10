@@ -1,3 +1,6 @@
+--- header
+A determinate progress ring.
+--- xaml
 <StackPanel Orientation="Horizontal">
     <ProgressRing x:Name="ProgressRing2" Width="60" Height="60" Margin="0,0,60,0"
                   AutomationProperties.Name="Progress image" IsIndeterminate="False"

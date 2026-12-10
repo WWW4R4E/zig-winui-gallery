@@ -1,3 +1,6 @@
+--- header
+A RelativePanel control.
+--- xaml
 <RelativePanel  Width="300">
     <Rectangle x:Name="Rectangle1" Fill="Red" Height="50" Width="50"/>
     <Rectangle x:Name="Rectangle2" Fill="Blue" Height="50" Width="50" RelativePanel.RightOf="Rectangle1" Margin="8,0,0,0"/>

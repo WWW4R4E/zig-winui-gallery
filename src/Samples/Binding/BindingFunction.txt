@@ -1,3 +1,6 @@
+--- header
+Using a function in x:Bind
+--- xaml
 // {x:Bind FormatDate(DatePicker.SelectedDate), Mode=OneWay}
 ctx.datePicker(.{ .header = "Select a date", .on_date_changed = /* datePickerPayload */ })
 // DateChanged -> State.dp_selected_ticks -> FormatDate() -> TextBlock.Text

@@ -1,6 +1,7 @@
 const std = @import("std");
 
 const zw = @import("zig_winui_reactor");
+const sample_def = @import("../../sample_def.zig");
 
 const ce = @import("../../control_example.zig");
 const model = @import("../../model.zig");
@@ -119,7 +120,12 @@ pub fn view(st: *const State, p: Props, ctx: *zw.ui.component.ViewCtx(Msg)) View
             .items = &picture_uris,
             .item_template = image_builder,
             .selected_index = st.pips_index,
-        }).styled(.{ .height = 270, .max_width = 400 }),
+        }).styled(.{
+            .height = 270,
+            .max_width = 400,
+            .automation_control_type = .list,
+            .localized_control_type = "list",
+        }),
         &.{.{ .event = .selection_changed, .action = ctx.selectionChanged("pp-flip", pipsFromFlip).action }},
     );
     const pager1 = ctx.pipsPager(.{
@@ -128,9 +134,9 @@ pub fn view(st: *const State, p: Props, ctx: *zw.ui.component.ViewCtx(Msg)) View
         .on_selected_index_changed = ctx.payloadArgs("pp-pager1", pipsFill),
     }).styled(.{ .h_align = .center, .margin = .{ 0, 12, 0, 0 } });
     cards[0] = ce.renderAs(Msg, ctx, .{
-        .header = "PipsPager integrated with a FlipView",
+        .header = sample_def.section(source1, "header"),
         .example = ctx.vstack(0, &.{ flip, pager1 }),
-        .source = source1,
+        .source = sample_def.section(source1, "xaml"),
         .source_open = s.source_open,
     }, wrap);
 
@@ -149,10 +155,10 @@ pub fn view(st: *const State, p: Props, ctx: *zw.ui.component.ViewCtx(Msg)) View
         combo(ctx, "Wrap Mode", &.{ "None", "Wrap" }, "spp-wrap", wrapModeMsg),
     });
     cards[1] = ce.renderAs(Msg, ctx, .{
-        .header = "PipsPager with options to change its orientation, button visibility, and wrap mode.",
+        .header = sample_def.section(source2, "header"),
         .example = pager2,
         .options = options,
-        .source = source2,
+        .source = sample_def.section(source2, "xaml"),
         .source_open = s.source_open,
     }, wrap);
 

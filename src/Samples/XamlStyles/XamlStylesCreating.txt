@@ -1,3 +1,6 @@
+--- header
+Creating and applying a style
+--- xaml
 ctx.button("Default style", null)
 ctx.button("Custom style", null).styled(.{
     .apply_style = "ButtonRevealStyle",

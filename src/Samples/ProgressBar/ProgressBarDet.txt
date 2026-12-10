@@ -1,3 +1,6 @@
+--- header
+A determinate progress bar.
+--- xaml
 <StackPanel Orientation="Horizontal">
     <ProgressBar x:Name="ProgressBar2" Width="130"
                  AutomationProperties.Name="Determinate progress example" />

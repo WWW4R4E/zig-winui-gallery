@@ -1,3 +1,6 @@
+--- header
+An AppBarButton with a path icon.
+--- xaml
 <AppBarButton Label="PathIcon" Click="AppBarButton_Click">
     <AppBarButton.Content>
         <Viewbox Stretch="Uniform">

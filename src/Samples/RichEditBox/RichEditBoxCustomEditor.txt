@@ -1,3 +1,6 @@
+--- header
+A custom editor with RichEditBox.
+--- xaml
 <RichEditBox x:Name="editor" Height="200" MinWidth="300"
         AutomationProperties.Name="Custom editor" />
 <!-- Toolbar: Open file / Save file / Bold / Italic / Font color; Find: -->

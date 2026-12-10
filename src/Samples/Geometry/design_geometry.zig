@@ -1,6 +1,7 @@
 const std = @import("std");
 
 const zw = @import("zig_winui_reactor");
+const sample_def = @import("../../sample_def.zig");
 const RefSlot = zw.ui.ir.RefSlot;
 
 const ce = @import("../../control_example.zig");
@@ -208,9 +209,9 @@ pub fn view(st: *const State, p: Props, ctx: *zw.ui.component.ViewCtx(Msg)) View
     });
     const example = ctx.vstack(0, &.{ board, ctx.scrollViewer(rows) }).styled(.{ .h_align = .stretch });
     const card = ce.renderAs(Msg, ctx, .{
-        .header = "Geometry",
+        .header = sample_def.section(@embedFile("GeometryGeometry.txt"), "header"),
         .example = example,
-        .source = @embedFile("GeometryGeometry.txt"),
+        .source = sample_def.section(@embedFile("GeometryGeometry.txt"), "xaml"),
         .source_open = s.source_open,
     }, wrap);
     const inner = ctx.gridTemplate("auto *", "*", &.{ introBlock(ctx), card.at(1, 0) });

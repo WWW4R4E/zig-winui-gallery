@@ -1,3 +1,6 @@
+--- header
+Basic GridView with Simple DataTemplate
+--- xaml
 <!-- XAML Code -->
 
 <GridView

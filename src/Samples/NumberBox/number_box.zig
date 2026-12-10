@@ -1,6 +1,7 @@
 const std = @import("std");
 
 const zw = @import("zig_winui_reactor");
+const sample_def = @import("../../sample_def.zig");
 
 const ce = @import("../../control_example.zig");
 const model = @import("../../model.zig");
@@ -94,22 +95,22 @@ pub fn view(st: *const State, p: Props, ctx: *zw.ui.component.ViewCtx(Msg)) View
 
     const cards = a.alloc(View, 3) catch return model.pageAs(Msg, ctx, s, "", "", &.{}, wrap);
     cards[0] = ce.renderAs(Msg, ctx, .{
-        .header = "A NumberBox that evaluates expressions.",
+        .header = sample_def.section(source_expr, "header"),
         .example = box1,
-        .source = source_expr,
+        .source = sample_def.section(source_expr, "xaml"),
         .source_open = s.source_open,
     }, wrap);
     cards[1] = ce.renderAs(Msg, ctx, .{
-        .header = "A NumberBox with a spin button.",
+        .header = sample_def.section(source_spin, "header"),
         .example = box2,
         .options = spin_options,
-        .source = source_spin,
+        .source = sample_def.section(source_spin, "xaml"),
         .source_open = s.source_open,
     }, wrap);
     cards[2] = ce.renderAs(Msg, ctx, .{
-        .header = "A formatted NumberBox that rounds to the nearest 0.25.",
+        .header = sample_def.section(source_format, "header"),
         .example = box3,
-        .source = source_format,
+        .source = sample_def.section(source_format, "xaml"),
         .source_open = s.source_open,
     }, wrap);
     return model.pageAs(Msg, ctx, s, "NumberBox", "Use NumberBox to allow users to enter algebraic equations and numeric input in your app.", cards, wrap);

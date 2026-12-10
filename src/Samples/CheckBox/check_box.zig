@@ -1,4 +1,5 @@
 const zw = @import("zig_winui_reactor");
+const sample_def = @import("../../sample_def.zig");
 
 const ce = @import("../../control_example.zig");
 const model = @import("../../model.zig");
@@ -124,23 +125,23 @@ pub fn view(st: *const State, p: Props, ctx: *zw.ui.component.ViewCtx(Msg)) View
 
     const cards = ctx.arena.allocator().alloc(View, 3) catch return model.pageAs(Msg, ctx, s, "", "", &.{}, wrap);
     cards[0] = ce.renderAs(Msg, ctx, .{
-        .header = "A 2-state CheckBox.",
+        .header = sample_def.section(source_two, "header"),
         .example = ctx.hstack(0, &.{two}),
         .output = two_output,
-        .source = source_two,
+        .source = sample_def.section(source_two, "xaml"),
         .source_open = s.source_open,
     }, wrap);
     cards[1] = ce.renderAs(Msg, ctx, .{
-        .header = "A 3-state CheckBox.",
+        .header = sample_def.section(source_three, "header"),
         .example = ctx.hstack(0, &.{three}),
         .output = three_output,
-        .source = source_three,
+        .source = sample_def.section(source_three, "xaml"),
         .source_open = s.source_open,
     }, wrap);
     cards[2] = ce.renderAs(Msg, ctx, .{
-        .header = "Using a 3-state CheckBox.",
+        .header = sample_def.section(source_select, "header"),
         .example = select_example,
-        .source = source_select,
+        .source = sample_def.section(source_select, "xaml"),
         .source_open = s.source_open,
     }, wrap);
     return model.pageAs(Msg, ctx, s, "CheckBox", "A control that a user can select or clear.", cards, wrap);

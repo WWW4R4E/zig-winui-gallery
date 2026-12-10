@@ -1,3 +1,6 @@
+--- header
+A RichTextBlock with a custom selection highlight color.
+--- xaml
 <RichTextBlock SelectionHighlightColor="Green">
     <Paragraph>RichTextBlock provides a rich text display container that supports
         <Run FontStyle="Italic" FontWeight="Bold">formatted text</Run>,

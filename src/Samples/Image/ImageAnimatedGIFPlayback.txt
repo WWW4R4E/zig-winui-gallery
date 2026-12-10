@@ -1,3 +1,6 @@
+--- header
+Animated GIF playback.
+--- xaml
 <StackPanel Spacing="12">
     <TextBlock Text="An Image element automatically plays an animated GIF source." TextWrapping="Wrap"/>
     <Image Height="40" HorizontalAlignment="Left" Source="/Assets/SampleMedia/animated.gif"/>

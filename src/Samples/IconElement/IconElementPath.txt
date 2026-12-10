@@ -1,3 +1,6 @@
+--- header
+A PathIcon in a button
+--- xaml
 ctx.buttonWith(
     ctx.viewbox(ctx.pathIcon(.{ .data = "F1 M 16,12 20,2L 20,16 1,16" }), .{}),
     null,

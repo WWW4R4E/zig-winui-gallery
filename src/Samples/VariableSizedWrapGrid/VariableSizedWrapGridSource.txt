@@ -1,3 +1,6 @@
+--- header
+A VariableSizedWrapGrid control.
+--- xaml
 <VariableSizedWrapGrid Orientation="$(Orientation)" MaximumRowsOrColumns="3" ItemHeight="44" ItemWidth="44">
     <Rectangle Fill="Red"/>
     <Rectangle Fill="Blue" Height="80" VariableSizedWrapGrid.RowSpan="2"/>

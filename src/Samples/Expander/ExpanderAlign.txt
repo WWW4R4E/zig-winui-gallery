@@ -1,3 +1,6 @@
+--- header
+Modifying Expanders content alignment
+--- xaml
 <Expander Width="500" HorizontalContentAlignment="Left" Padding="0">
     <Expander.Header>
         <ToggleButton Content="This ToggleButton is centered" HorizontalAlignment="Center"/>

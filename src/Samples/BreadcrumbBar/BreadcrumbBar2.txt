@@ -1,3 +1,6 @@
+--- header
+BreadCrumbBar Control with Custom DataTemplate
+--- xaml
 <BreadcrumbBar x:Name="BreadcrumbBar2">
     <BreadcrumbBar.ItemTemplate>
         <DataTemplate x:DataType="l:Folder">

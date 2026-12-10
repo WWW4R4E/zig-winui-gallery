@@ -1,3 +1,6 @@
+--- header
+Rectangle
+--- xaml
 ctx.rectangle(.{ .radius_x = s.rect_radius_x, .radius_y = s.rect_radius_y, .stroke_thickness = s.rect_thick }).styled(.{
     .fill = .{ .solid = 0xFF4682B4 }, .stroke = .{ .solid = 0xFF000000 },
     .width = s.rect_w, .height = s.rect_h,

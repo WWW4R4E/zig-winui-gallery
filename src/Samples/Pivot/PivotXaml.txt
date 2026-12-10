@@ -1,3 +1,6 @@
+--- header
+A basic pivot.
+--- xaml
 <Pivot Title="EMAIL">
     <PivotItem Header="All">
         <TextBlock Text="all emails go here." />

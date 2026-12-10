@@ -1,6 +1,7 @@
 const std = @import("std");
 
 const zw = @import("zig_winui_reactor");
+const sample_def = @import("../../sample_def.zig");
 const RefSlot = zw.ui.ir.RefSlot;
 
 const ce = @import("../../control_example.zig");
@@ -261,14 +262,14 @@ pub fn view(st: *const State, p: Props, ctx: *zw.ui.component.ViewCtx(Msg)) View
     const s = p.g;
 
     const card1 = ce.renderAs(Msg, ctx, .{
-        .header = "Binding between controls",
+        .header = sample_def.section(src_controls, "header"),
         .example = cardControls(ctx, st),
-        .source = src_controls,
+        .source = sample_def.section(src_controls, "xaml"),
         .source_open = s.source_open,
     }, wrap);
 
     const card2 = ce.renderAs(Msg, ctx, .{
-        .header = "Binding to a property in code-behind",
+        .header = sample_def.section(src_property, "header"),
         .example = ctx.vstack(8, &.{
             ctx.text("Hello, WinUI 3!").styled(.{
                 .font_size = 24,
@@ -277,19 +278,19 @@ pub fn view(st: *const State, p: Props, ctx: *zw.ui.component.ViewCtx(Msg)) View
                 .foreground = .{ .theme = Theme.primary_text },
             }),
         }),
-        .source = src_property,
+        .source = sample_def.section(src_property, "xaml"),
         .source_open = s.source_open,
     }, wrap);
 
     const card3 = ce.renderAs(Msg, ctx, .{
-        .header = "Using a function in x:Bind",
+        .header = sample_def.section(src_function, "header"),
         .example = cardFunction(ctx, s),
-        .source = src_function,
+        .source = sample_def.section(src_function, "xaml"),
         .source_open = s.source_open,
     }, wrap);
 
     const card4 = ce.renderAs(Msg, ctx, .{
-        .header = "Using a converter in Binding",
+        .header = sample_def.section(src_converter, "header"),
         .example = ctx.vstack(8, &.{
             ctx.text("Enter Text:").styled(.{ .foreground = .{ .theme = Theme.primary_text } }),
             ctx.textBoxPayload(st.converter.slice(), ctx.textChanged("bind-conv", converterChanged)).styled(.{ .width = 300 }),
@@ -298,19 +299,19 @@ pub fn view(st: *const State, p: Props, ctx: *zw.ui.component.ViewCtx(Msg)) View
                 .foreground = .{ .theme = Theme.primary_text },
             }),
         }),
-        .source = src_converter,
+        .source = sample_def.section(src_converter, "xaml"),
         .source_open = s.source_open,
     }, wrap);
 
     const card5 = ce.renderAs(Msg, ctx, .{
-        .header = "Binding to a view model",
+        .header = sample_def.section(src_viewmodel, "header"),
         .example = ctx.vstack(8, &.{
             ctx.text("Title:").styled(.{ .font_weight = 600, .foreground = .{ .theme = Theme.primary_text } }),
             ctx.text("Welcome to WinUI 3").styled(.{ .font_size = 16, .foreground = .{ .theme = Theme.primary_text } }),
             ctx.text("Description:").styled(.{ .font_weight = 600, .foreground = .{ .theme = Theme.primary_text } }),
             ctx.text("This is an example of binding to a view model.").styled(.{ .font_size = 16, .foreground = .{ .theme = Theme.primary_text } }),
         }),
-        .source = src_viewmodel,
+        .source = sample_def.section(src_viewmodel, "xaml"),
         .source_open = s.source_open,
     }, wrap);
 
@@ -318,11 +319,11 @@ pub fn view(st: *const State, p: Props, ctx: *zw.ui.component.ViewCtx(Msg)) View
 
     const bind_null: []const u8 = "";
     const card6 = ce.renderAs(Msg, ctx, .{
-        .header = "Binding with TargetNullValue",
+        .header = sample_def.section(src_targetnull, "header"),
         .example = ctx.vstack(8, &.{
             ctx.text(if (bind_null.len == 0) "Anonymous User" else bind_null).styled(model.body_style),
         }),
-        .source = src_targetnull,
+        .source = sample_def.section(src_targetnull, "xaml"),
         .source_open = s.source_open,
     }, wrap);
 
@@ -349,9 +350,9 @@ pub fn view(st: *const State, p: Props, ctx: *zw.ui.component.ViewCtx(Msg)) View
     });
     master.grid.column_spacing = 16;
     const card7 = ce.renderAs(Msg, ctx, .{
-        .header = "Binding a collection with data templates",
+        .header = sample_def.section(src_collection, "header"),
         .example = master.styled(.{ .min_height = 250 }),
-        .source = src_collection,
+        .source = sample_def.section(src_collection, "xaml"),
         .source_open = s.source_open,
     }, wrap);
 

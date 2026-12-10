@@ -1,4 +1,5 @@
 const zw = @import("zig_winui_reactor");
+const sample_def = @import("../../sample_def.zig");
 
 const ce = @import("../../control_example.zig");
 const model = @import("../../model.zig");
@@ -104,10 +105,10 @@ pub fn view(st: *const State, p: Props, ctx: *zw.ui.component.ViewCtx(Msg)) View
         .value = s.progress,
     });
     cards[0] = ce.renderAs(Msg, ctx, .{
-        .header = "A simple Slider.",
+        .header = sample_def.section(source_simple, "header"),
         .example = ctx.hstack(0, &.{simple}),
         .output = ctx.text(ctx.fmt("{d}", .{s.progress})).styled(model.body_style),
-        .source = source_simple,
+        .source = sample_def.section(source_simple, "xaml"),
         .source_open = s.source_open,
     }, wrap);
 
@@ -135,11 +136,11 @@ pub fn view(st: *const State, p: Props, ctx: *zw.ui.component.ViewCtx(Msg)) View
         numberBox(ctx, st.sl_small_change, "sl-small", numSmall).styled(.{ .margin = .{ 10, 5, 0, 0 } }).at(3, 1),
     });
     cards[1] = ce.renderAs(Msg, ctx, .{
-        .header = "A Slider with range and steps specified.",
+        .header = sample_def.section(source_range, "header"),
         .example = ctx.hstack(0, &.{range_slider}).styled(.{ .v_align = .center }),
         .output = ctx.text(ctx.fmt("{d}", .{sl_value})).styled(model.body_style),
         .options = options,
-        .source = source_range,
+        .source = sample_def.section(source_range, "xaml"),
         .source_open = s.source_open,
     }, wrap);
 
@@ -157,11 +158,11 @@ pub fn view(st: *const State, p: Props, ctx: *zw.ui.component.ViewCtx(Msg)) View
         .on_change = ctx.selectionChanged("sl-snaps", snapsChanged).action,
     });
     cards[2] = ce.renderAs(Msg, ctx, .{
-        .header = "A Slider with tick marks.",
+        .header = sample_def.section(source_ticks, "header"),
         .example = ctx.hstack(0, &.{ticks}),
         .output = ctx.text(ctx.fmt("{d}", .{st.sl_ticks_value})).styled(model.body_style),
         .options = ctx.vstack(0, &.{snaps}),
-        .source = source_ticks,
+        .source = sample_def.section(source_ticks, "xaml"),
         .source_open = s.source_open,
     }, wrap);
 
@@ -175,10 +176,10 @@ pub fn view(st: *const State, p: Props, ctx: *zw.ui.component.ViewCtx(Msg)) View
         .tick_placement = .outside,
     });
     cards[3] = ce.renderAs(Msg, ctx, .{
-        .header = "A vertical slider with range and tick marks specified.",
+        .header = sample_def.section(source_vertical, "header"),
         .example = ctx.hstack(0, &.{vertical}),
         .output = ctx.text(ctx.fmt("{d}", .{st.sl_vertical_value})).styled(model.body_style),
-        .source = source_vertical,
+        .source = sample_def.section(source_vertical, "xaml"),
         .source_open = s.source_open,
     }, wrap);
 

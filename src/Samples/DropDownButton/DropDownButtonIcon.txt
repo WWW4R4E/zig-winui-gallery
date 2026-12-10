@@ -1,3 +1,6 @@
+--- header
+DropDownButton with Icons
+--- xaml
 <DropDownButton AutomationProperties.Name="Email">
     <DropDownButton.Content>
         <FontIcon Glyph="&#xE715;"/>

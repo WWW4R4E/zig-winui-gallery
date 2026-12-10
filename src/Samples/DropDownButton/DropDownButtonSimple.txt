@@ -1,3 +1,6 @@
+--- header
+Simple DropDownButton
+--- xaml
 <DropDownButton Content="Email">
     <DropDownButton.Flyout>
         <MenuFlyout Placement="Bottom">

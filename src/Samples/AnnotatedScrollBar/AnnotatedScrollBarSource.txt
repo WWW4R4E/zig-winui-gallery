@@ -1,3 +1,6 @@
+--- header
+AnnotatedScrollBar linked to a ScrollView.
+--- xaml
 <ScrollView x:Name="scrollView"
     Background="LightGray" MaxWidth="800" MaxHeight="500"
     VerticalScrollBarVisibility="Hidden">

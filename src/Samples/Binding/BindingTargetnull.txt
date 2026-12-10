@@ -1,2 +1,5 @@
+--- header
+Binding with TargetNullValue
+--- xaml
 // TargetNullValue='Anonymous User' -> fallback when the bound string is empty
 ctx.text(if (bind_null.len == 0) "Anonymous User" else bind_null)

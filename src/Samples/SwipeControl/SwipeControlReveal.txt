@@ -1,3 +1,6 @@
+--- header
+Swipe right to reveal actions
+--- xaml
 <Border>
     <Border.Resources>
         <FontIconSource x:Key="AcceptIcon" Glyph="&#xE8FB;"/>

@@ -1,4 +1,5 @@
 const zw = @import("zig_winui_reactor");
+const sample_def = @import("../../sample_def.zig");
 
 const ce = @import("../../control_example.zig");
 const model = @import("../../model.zig");
@@ -207,34 +208,34 @@ pub fn view(st: *const State, p: Props, ctx: *zw.ui.component.ViewCtx(Msg)) View
 
     const cards = a.alloc(View, 4) catch return model.pageAs(Msg, ctx, s, "", "", &.{}, wrap);
     cards[0] = ce.renderAs(Msg, ctx, .{
-        .header = "Line",
+        .header = sample_def.section(src_line, "header"),
         .example = line_canvas,
         .options = line_opts,
-        .source = src_line,
+        .source = sample_def.section(src_line, "xaml"),
         .source_open = s.source_open,
         .is_experimental = false,
     }, wrap);
     cards[1] = ce.renderAs(Msg, ctx, .{
-        .header = "Polyline",
+        .header = sample_def.section(src_poly, "header"),
         .example = poly_canvas,
         .options = poly_opts,
-        .source = src_poly,
+        .source = sample_def.section(src_poly, "xaml"),
         .source_open = s.source_open,
         .is_experimental = false,
     }, wrap);
     cards[2] = ce.renderAs(Msg, ctx, .{
-        .header = "Path",
+        .header = sample_def.section(src_path, "header"),
         .example = path_canvas,
         .options = path_opts,
-        .source = src_path,
+        .source = sample_def.section(src_path, "xaml"),
         .source_open = s.source_open,
         .is_experimental = false,
     }, wrap);
     cards[3] = ce.renderAs(Msg, ctx, .{
-        .header = "GeometryGroup",
+        .header = sample_def.section(src_geo, "header"),
         .example = geo_canvas,
         .options = geo_opts,
-        .source = src_geo,
+        .source = sample_def.section(src_geo, "xaml"),
         .source_open = s.source_open,
         .is_experimental = false,
     }, wrap);

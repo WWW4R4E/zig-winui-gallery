@@ -1,4 +1,5 @@
 const zw = @import("zig_winui_reactor");
+const sample_def = @import("../../sample_def.zig");
 
 const ce = @import("../../control_example.zig");
 const model = @import("../../model.zig");
@@ -9,8 +10,8 @@ pub const State = struct {
     send: *const fn (model.Msg) void,
     shuffle: ?bool = false,
     bitmap: ?bool = false,
-    font: ?bool = null,
-    path: ?bool = null,
+    font: ?bool = false,
+    path: ?bool = false,
     done: u8 = 0,
 };
 
@@ -36,7 +37,7 @@ pub fn update(st: *State, m: Msg, _: *anyopaque) void {
                 .font => st.font,
                 .path => st.path,
             };
-            const next: ?bool = if (cur == null) false else if (cur.?) true else if (which == .path) null else false;
+            const next: ?bool = if (cur == null) false else if (cur.?) (if (which == .path) null else false) else true;
             switch (which) {
                 .shuffle => st.shuffle = next,
                 .bitmap => st.bitmap = next,
@@ -70,6 +71,10 @@ fn checkedText(checked: ?bool) []const u8 {
     return "IsChecked = ";
 }
 
+fn checkState(checked: ?bool) model.Style {
+    return .{ .is_checked = if (checked) |b| (if (b) .checked else .unchecked) else .indeterminate };
+}
+
 fn toggleExample(ctx: anytype, button: View, checked: ?bool, clicked: bool) View {
     return ctx.hstack(0, &.{
         button,
@@ -92,42 +97,42 @@ pub fn view(st: *const State, p: Props, ctx: *zw.ui.component.ViewCtx(Msg)) View
     const cards = a.alloc(View, 4) catch return model.pageAs(Msg, ctx, s, "", "", &.{}, wrap);
 
     cards[0] = ce.renderAs(Msg, ctx, .{
-        .header = "An AppBarToggleButton with a symbol icon.",
+        .header = sample_def.section(src_symbol, "header"),
         .example = toggleExample(ctx, clickable(ctx, ctx.appBarToggleButton(
             ctx.symbolIcon(.{ .symbol = .shuffle }),
             .{ .label = "SymbolIcon", .is_checked = st.shuffle, .is_three_state = false },
         ), "abt-btn1", .shuffle), st.shuffle, (st.done & 1) != 0),
-        .source = src_symbol,
+        .source = sample_def.section(src_symbol, "xaml"),
         .source_open = s.source_open,
     }, wrap);
 
     cards[1] = ce.renderAs(Msg, ctx, .{
-        .header = "An AppBarToggleButton with a bitmap icon.",
+        .header = sample_def.section(src_bitmap, "header"),
         .example = toggleExample(ctx, clickable(ctx, ctx.appBarToggleButton(
-            ctx.bitmapIcon(.{ .uri_source = "ms-appx:///SampleMedia/Slices.png" }),
+            ctx.bitmapIcon(.{ .uri_source = "ms-appx:///SampleMedia/Slices2.png" }),
             .{ .label = "BitmapIcon", .is_checked = st.bitmap, .is_three_state = false },
         ), "abt-btn2", .bitmap), st.bitmap, (st.done & 2) != 0),
-        .source = src_bitmap,
+        .source = sample_def.section(src_bitmap, "xaml"),
         .source_open = s.source_open,
     }, wrap);
 
     cards[2] = ce.renderAs(Msg, ctx, .{
-        .header = "An AppBarToggleButton with a font icon.",
+        .header = sample_def.section(src_font, "header"),
         .example = toggleExample(ctx, clickable(ctx, ctx.appBarToggleButton(
             ctx.fontIcon(.{ .glyph = "\u{03A3}", .font_family = "Candara" }),
             .{ .label = "FontIcon", .is_checked = st.font, .is_three_state = false },
         ), "abt-btn3", .font), st.font, (st.done & 4) != 0),
-        .source = src_font,
+        .source = sample_def.section(src_font, "xaml"),
         .source_open = s.source_open,
     }, wrap);
 
     cards[3] = ce.renderAs(Msg, ctx, .{
-        .header = "A three-state AppBarToggleButton with a path icon.",
+        .header = sample_def.section(src_path, "header"),
         .example = toggleExample(ctx, clickable(ctx, ctx.appBarToggleButton(
             ctx.viewbox(ctx.pathIcon(.{ .data = path_data }), .{}),
-            .{ .label = "PathIcon", .is_checked = st.path, .is_three_state = true },
-        ), "abt-btn4", .path), st.path, (st.done & 8) != 0),
-        .source = src_path,
+            .{ .label = "PathIcon", .is_three_state = true },
+        ).styled(checkState(st.path)), "abt-btn4", .path), st.path, (st.done & 8) != 0),
+        .source = sample_def.section(src_path, "xaml"),
         .source_open = s.source_open,
     }, wrap);
 

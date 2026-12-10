@@ -1,3 +1,6 @@
+--- header
+A basic content dialog with content.
+--- xaml
 ContentDialog dialog = new ContentDialog();
 dialog.XamlRoot = this.XamlRoot;
 dialog.Style = Application.Current.Resources["DefaultContentDialogStyle"] as Style;
