@@ -23,6 +23,7 @@ pub const Msg = union(enum) {
     spp_prev_visibility_changed: i32,
     spp_next_visibility_changed: i32,
     spp_wrap_mode_changed: i32,
+    scrolling_noop,
     root: model.Msg,
 };
 
@@ -43,6 +44,7 @@ pub fn update(st: *State, m: Msg, _: *anyopaque) void {
         .spp_prev_visibility_changed => |v| st.spp_prev_visibility = v,
         .spp_next_visibility_changed => |v| st.spp_next_visibility = v,
         .spp_wrap_mode_changed => |v| st.spp_wrap_mode = v,
+        .scrolling_noop => {},
         .root => |rm| st.send(rm),
     }
 }
@@ -82,7 +84,7 @@ fn pipsImageCell(_: *anyopaque, _: i32, uri: []const u8, arena: std.mem.Allocato
 }
 
 fn pipsFill(_: model.PayloadSink, sender: ?*anyopaque, _: ?*anyopaque) Msg {
-    const idx = model.read.pipsPagerSelectedIndexOf(sender) orelse return wrap(.scrolling_noop);
+    const idx = model.read.pipsPagerSelectedIndexOf(sender) orelse return .scrolling_noop;
     return .{ .pips_index_changed = idx };
 }
 

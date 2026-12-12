@@ -14,14 +14,20 @@ const rtb = @import("../../SampleSupport/gallery_1to1_rich.zig");
 
 pub const State = struct {
     send: *const fn (model.Msg) void,
+    tip_open: u8 = 0,
 };
 
 pub const Msg = union(enum) {
     root: model.Msg,
+    tip_open: u8,
 };
 
 fn wrap(m: model.Msg) Msg {
     return .{ .root = m };
+}
+
+fn openTip(idx: u8) Msg {
+    return .{ .tip_open = idx };
 }
 
 pub fn create(p: Props, _: *anyopaque) !State {
@@ -31,6 +37,7 @@ pub fn create(p: Props, _: *anyopaque) !State {
 pub fn update(st: *State, m: Msg, _: *anyopaque) void {
     switch (m) {
         .root => |rm| st.send(rm),
+        .tip_open => |idx| st.tip_open = idx,
     }
 }
 
@@ -113,7 +120,7 @@ const ScopedTypoTip = struct {
     }
 };
 
-fn designBoard(ctx: *zw.ui.component.ViewCtx(Msg), s: *const model.State) View {
+fn designBoard(ctx: *zw.ui.component.ViewCtx(Msg), st: *const State) View {
     const image = ctx.image("").styled(.{
         .image_source_ref = Theme.ref("DesignTypographyImage"),
         .height = 450,
@@ -137,7 +144,7 @@ fn designBoard(ctx: *zw.ui.component.ViewCtx(Msg), s: *const model.State) View {
         const slot = ctx.useRef(?*RefSlot, key, null);
         if (slot.value == null) slot.value = ctx.elementRef();
 
-        kids.append(a, ctx.ref(ctx.buttonWith(ctx.fontIcon(.{ .glyph = "\u{E946}", .font_size = 16 }), wrap(.{ .tip_open = idx })).styled(.{
+        kids.append(a, ctx.ref(ctx.buttonWith(ctx.fontIcon(.{ .glyph = "\u{E946}", .font_size = 16 }), openTip(idx)).styled(.{
             .padding = .{ 4, 4, 4, 4 },
             .automation_name = "Show typography",
             .tool_tip = t.tip,
@@ -145,7 +152,7 @@ fn designBoard(ctx: *zw.ui.component.ViewCtx(Msg), s: *const model.State) View {
             .v_align = .top,
             .canvas_z_index = 1,
         }).canvasAt(t.x, t.y, 1), slot.value.?)) catch {};
-        const open = s.tip_open == idx;
+        const open = st.tip_open == idx;
 
         var scoped_tip = ScopedTypoTip{ .idx = idx, .title = t.title, .open = open };
         kids.append(a, ctx.scopedAuto(ScopedTypoTip, ScopedTypoTip.build, &scoped_tip)) catch {};
@@ -157,7 +164,6 @@ fn designBoard(ctx: *zw.ui.component.ViewCtx(Msg), s: *const model.State) View {
 const source_ramp = @embedFile("TypographyRamp.txt");
 
 pub fn view(st: *const State, p: Props, ctx: *zw.ui.component.ViewCtx(Msg)) View {
-    _ = st;
     const a = ctx.arena.allocator();
     const s = p.g;
 
@@ -176,7 +182,7 @@ pub fn view(st: *const State, p: Props, ctx: *zw.ui.component.ViewCtx(Msg)) View
         .scroll_horizontal_bar = .auto,
         .scroll_vertical_bar = .hidden,
     });
-    const example = ctx.vstack(0, &.{ designBoard(ctx, s), table_scroller }).styled(.{ .h_align = .stretch });
+    const example = ctx.vstack(0, &.{ designBoard(ctx, st), table_scroller }).styled(.{ .h_align = .stretch });
 
     const card = ce.renderAs(Msg, ctx, .{
         .header = sample_def.section(source_ramp, "header"),

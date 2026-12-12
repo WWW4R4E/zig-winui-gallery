@@ -2,15 +2,18 @@ const zw = @import("zig_winui_reactor");
 
 const ce = @import("../../control_example.zig");
 const model = @import("../../model.zig");
+const wsp = @import("../../windowing_support.zig");
 const View = model.View;
 pub const Props = @import("../../page_components.zig").Props;
 const sample_def = @import("../../sample_def.zig");
 
 pub const State = struct {
     send: *const fn (model.Msg) void,
+    g: *const model.State,
 };
 
 pub const Msg = union(enum) {
+    show_window,
     root: model.Msg,
 };
 
@@ -19,11 +22,16 @@ fn wrap(m: model.Msg) Msg {
 }
 
 pub fn create(p: Props, _: *anyopaque) !State {
-    return .{ .send = p.send };
+    return .{ .send = p.send, .g = p.g };
 }
 
 pub fn update(st: *State, m: Msg, _: *anyopaque) void {
     switch (m) {
+        .show_window => wsp.open(.backdrop, .{
+            .title = "System Backdrop demo",
+            .body = "This window uses the selected system backdrop material.",
+            .backdrop = @intCast(st.g.backdrop_kind),
+        }),
         .root => |rm| st.send(rm),
     }
 }
@@ -69,7 +77,7 @@ fn exampleCard(ctx: *zw.ui.component.ViewCtx(Msg), s: *const model.State, intro:
         .header = sample_def.section(source, "header"),
         .example = ctx.vstack(0, &.{
             ctx.text(intro).styled(.{ .text_wrapping = .wrap_whole_words }),
-            ctx.button("Show window", wrap(.backdrop_show_window))
+            ctx.button("Show window", .show_window)
                 .styled(.{ .margin = .{ 0, 10, 0, 0 } }),
         }),
         .source = sample_def.section(source, "xaml"),

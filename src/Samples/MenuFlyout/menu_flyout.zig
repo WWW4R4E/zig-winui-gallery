@@ -15,11 +15,13 @@ pub const State = struct {
     shuffle: bool = true,
     orientation: u8 = 1,
     size: u8 = 1,
+    mf_pick: []const u8 = "",
 };
 
 pub const Msg = union(enum) {
     mf_toggle: struct { which: u8, label: []const u8 },
     mf_radio: struct { group: u8, index: u8, label: []const u8 },
+    mf_pick: []const u8,
     root: model.Msg,
 };
 
@@ -35,12 +37,13 @@ pub fn update(st: *State, m: Msg, _: *anyopaque) void {
     switch (m) {
         .mf_toggle => |t| {
             if (t.which == 0) st.repeat = !st.repeat else st.shuffle = !st.shuffle;
-            st.send(.{ .mf_pick = t.label });
+            st.mf_pick = t.label;
         },
         .mf_radio => |r| {
             if (r.group == 0) st.orientation = r.index else st.size = r.index;
-            st.send(.{ .mf_pick = r.label });
+            st.mf_pick = r.label;
         },
+        .mf_pick => |v| st.mf_pick = v,
         .root => |rm| st.send(rm),
     }
 }
@@ -70,7 +73,7 @@ const save_glyph = "\u{E74E}";
 
 fn clicked(ctx: anytype, key: []const u8, label: []const u8, glyph: ?[]const u8) model.MenuItemSpec {
     _ = key;
-    return .{ .text = label, .glyph = glyph, .click = ctx.bindAuto(wrap(.{ .mf_pick = label })) };
+    return .{ .text = label, .glyph = glyph, .click = ctx.bindAuto(.{ .mf_pick = label }) };
 }
 
 fn isSortTag(v: []const u8) bool {
@@ -98,16 +101,16 @@ pub fn view(st: *const State, p: Props, ctx: *zw.ui.component.ViewCtx(Msg)) View
     const placement = Gen.FlyoutPlacementMode.bottom;
 
     const sort_display = [_]model.MenuItemSpec{
-        .{ .text = "By rating", .click = ctx.bindAuto(wrap(.{ .mf_pick = "rating" })) },
-        .{ .text = "By match", .click = ctx.bindAuto(wrap(.{ .mf_pick = "match" })) },
-        .{ .text = "By distance", .click = ctx.bindAuto(wrap(.{ .mf_pick = "distance" })) },
+        .{ .text = "By rating", .click = ctx.bindAuto(.{ .mf_pick = "rating" }) },
+        .{ .text = "By match", .click = ctx.bindAuto(.{ .mf_pick = "match" }) },
+        .{ .text = "By distance", .click = ctx.bindAuto(.{ .mf_pick = "distance" }) },
     };
     const sort_button = sortAppBarButton(
         ctx,
         ctx.menuFlyout(.{ .items = &sort_display, .placement = placement }),
     ).styled(.{ .automation_name = "Sort", .tool_tip = "Sort" });
-    const sort_out = ctx.text(if (s.mf_pick.len != 0 and isSortTag(s.mf_pick))
-        ctx.fmt("Sort by: {s}", .{s.mf_pick})
+    const sort_out = ctx.text(if (st.mf_pick.len != 0 and isSortTag(st.mf_pick))
+        ctx.fmt("Sort by: {s}", .{st.mf_pick})
     else
         "").styled(model.body_style);
     const example1 = ctx.hstack(0, &.{ sort_button, sort_out });
@@ -146,11 +149,11 @@ pub fn view(st: *const State, p: Props, ctx: *zw.ui.component.ViewCtx(Msg)) View
         clicked(ctx, "mf4-link", "Share via link", null),
     };
     const split_items = [_]model.MenuItemSpec{
-        .{ .text = "Save", .glyph = save_glyph, .kind = .split, .children = &save_children, .click = ctx.bindAuto(wrap(.{ .mf_pick = "Save" })) },
-        .{ .text = "Share", .glyph = share_glyph, .kind = .split, .children = &share_children, .click = ctx.bindAuto(wrap(.{ .mf_pick = "Share" })) },
+        .{ .text = "Save", .glyph = save_glyph, .kind = .split, .children = &save_children, .click = ctx.bindAuto(.{ .mf_pick = "Save" }) },
+        .{ .text = "Share", .glyph = share_glyph, .kind = .split, .children = &share_children, .click = ctx.bindAuto(.{ .mf_pick = "Share" }) },
     };
-    const split_out = ctx.text(if (s.mf_pick.len != 0 and !isSortTag(s.mf_pick))
-        ctx.fmt("Clicked: {s}", .{s.mf_pick})
+    const split_out = ctx.text(if (st.mf_pick.len != 0 and !isSortTag(st.mf_pick))
+        ctx.fmt("Clicked: {s}", .{st.mf_pick})
     else
         "").styled(model.body_style);
     const example4 = ctx.hstack(0, &.{
@@ -169,9 +172,9 @@ pub fn view(st: *const State, p: Props, ctx: *zw.ui.component.ViewCtx(Msg)) View
     const example5 = ctx.buttonWithFlyout(ctx.text("Edit Options"), ctx.menuFlyout(.{ .items = &icon_items }), null);
 
     const accel_items = [_]model.MenuItemSpec{
-        .{ .text = "Share", .glyph = share_glyph, .accelerators = &.{zw.ui.ir.accelerator(83, 1)}, .click = ctx.bindAuto(wrap(.{ .mf_pick = "Share" })) },
-        .{ .text = "Copy", .glyph = copy_glyph, .accelerators = &.{zw.ui.ir.accelerator(67, 1)}, .click = ctx.bindAuto(wrap(.{ .mf_pick = "Copy" })) },
-        .{ .text = "Delete", .glyph = delete_glyph, .accelerators = &.{zw.ui.ir.accelerator(46, 0)}, .click = ctx.bindAuto(wrap(.{ .mf_pick = "Delete" })) },
+        .{ .text = "Share", .glyph = share_glyph, .accelerators = &.{zw.ui.ir.accelerator(83, 1)}, .click = ctx.bindAuto(.{ .mf_pick = "Share" }) },
+        .{ .text = "Copy", .glyph = copy_glyph, .accelerators = &.{zw.ui.ir.accelerator(67, 1)}, .click = ctx.bindAuto(.{ .mf_pick = "Copy" }) },
+        .{ .text = "Delete", .glyph = delete_glyph, .accelerators = &.{zw.ui.ir.accelerator(46, 0)}, .click = ctx.bindAuto(.{ .mf_pick = "Delete" }) },
         .{ .text = "", .kind = .separator },
         clicked(ctx, "mf6-rename", "Rename", null),
         clicked(ctx, "mf6-select", "Select", null),

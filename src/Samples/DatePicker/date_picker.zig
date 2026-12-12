@@ -22,9 +22,11 @@ const source_format = @embedFile("DatePickerFormat.txt");
 
 pub const State = struct {
     send: *const fn (model.Msg) void,
+    dp_selected_ticks: i64 = 0,
 };
 
 pub const Msg = union(enum) {
+    dp_date_changed: i64,
     root: model.Msg,
 };
 
@@ -38,6 +40,7 @@ pub fn create(p: Props, _: *anyopaque) !State {
 
 pub fn update(st: *State, m: Msg, _: *anyopaque) void {
     switch (m) {
+        .dp_date_changed => |value| st.dp_selected_ticks = value,
         .root => |rm| st.send(rm),
     }
 }
@@ -46,12 +49,11 @@ pub fn should_update(a: Props, b: Props) bool {
     return a.tick != b.tick;
 }
 
-fn dpDateChanged(sink: model.PayloadSink, sender: ?*anyopaque) Msg {
-    return wrap(model.datePickerPayload(sink, sender));
+fn dpDateChanged(_: model.PayloadSink, sender: ?*anyopaque) Msg {
+    return .{ .dp_date_changed = model.read.datePickerDateOf(sender) orelse 0 };
 }
 
 pub fn view(st: *const State, p: Props, ctx: *zw.ui.component.ViewCtx(Msg)) View {
-    _ = st;
     const s = p.g;
     const a = ctx.arena.allocator();
 
@@ -74,8 +76,8 @@ pub fn view(st: *const State, p: Props, ctx: *zw.ui.component.ViewCtx(Msg)) View
     }).styled(.{ .h_align = .left });
 
     var date_buf: [32]u8 = undefined;
-    const shown = model.formatFiletimeDate(&date_buf, s.dp_selected_ticks);
-    const output = ctx.text(if (s.dp_selected_ticks == 0) "" else ctx.fmt("Selected: {s}", .{shown}))
+    const shown = model.formatFiletimeDate(&date_buf, st.dp_selected_ticks);
+    const output = ctx.text(if (st.dp_selected_ticks == 0) "" else ctx.fmt("Selected: {s}", .{shown}))
         .styled(model.body_style);
     const example2 = ctx.hstack(0, &.{ picker2, output });
 

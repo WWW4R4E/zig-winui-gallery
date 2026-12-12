@@ -13,11 +13,13 @@ pub const State = struct {
     send: *const fn (model.Msg) void,
     cbf_clicks: u32 = 0,
     cbf_context_gen: u64 = 0,
+    mf_pick: []const u8 = "",
 };
 
 pub const Msg = union(enum) {
     cbf_click,
     cbf_context_requested,
+    mf_pick: []const u8,
     root: model.Msg,
 };
 
@@ -33,6 +35,7 @@ pub fn update(st: *State, m: Msg, _: *anyopaque) void {
     switch (m) {
         .cbf_click => st.cbf_clicks += 1,
         .cbf_context_requested => st.cbf_context_gen +%= 1,
+        .mf_pick => |v| st.mf_pick = v,
         .root => |rm| st.send(rm),
     }
 }
@@ -45,9 +48,9 @@ const src = @embedFile("CommandBarFlyoutSrc.txt");
 
 const cbf_labels = [_][]const u8{ "Share", "Save", "Delete", "Resize", "Move" };
 
-fn pickedLabel(s: *const model.State) ?[]const u8 {
+fn pickedLabel(st: *const State) ?[]const u8 {
     for (cbf_labels) |label| {
-        if (std.mem.eql(u8, s.mf_pick, label)) return label;
+        if (std.mem.eql(u8, st.mf_pick, label)) return label;
     }
     return null;
 }
@@ -57,7 +60,7 @@ fn commandSpec(ctx: anytype, label: []const u8, glyph: ?[]const u8, secondary: b
         .text = label,
         .glyph = glyph,
         .is_secondary = secondary,
-        .click = ctx.bindAuto(wrap(.{ .mf_pick = label })),
+        .click = ctx.bindAuto(.{ .mf_pick = label }),
     };
 }
 
@@ -146,7 +149,7 @@ pub fn view(st: *const State, p: Props, ctx: *zw.ui.component.ViewCtx(Msg)) View
     const example = ctx.vstack(0, &.{
         ctx.text("Click or right click the image to open a CommandBarFlyout"),
         image_with_context,
-        ctx.text(if (pickedLabel(s)) |label| ctx.fmt("You clicked: {s}", .{label}) else ""),
+        ctx.text(if (pickedLabel(st)) |label| ctx.fmt("You clicked: {s}", .{label}) else ""),
     });
 
     const cards = a.alloc(View, 1) catch return model.pageAs(Msg, ctx, s, "", "", &.{}, wrap);

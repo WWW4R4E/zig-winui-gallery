@@ -31,6 +31,7 @@ pub const Msg = union(enum) {
     zoom_slider_changed: f64,
     zoom_readback: f64,
     zoom_limits_changed: struct { min: f64, max: f64 },
+    scrolling_noop,
     root: model.Msg,
 };
 
@@ -66,6 +67,7 @@ pub fn update(st: *State, m: Msg, _: *anyopaque) void {
                 st.zoom_tick += 1;
             }
         },
+        .scrolling_noop => {},
         .root => |rm| st.send(rm),
     }
 }
@@ -117,7 +119,7 @@ fn manipFill(_: model.PayloadSink, sender: ?*anyopaque, _: ?*anyopaque) Msg {
 }
 
 fn viewChangedFill(_: model.PayloadSink, sender: ?*anyopaque, args: ?*anyopaque) Msg {
-    if (model.read.scrollViewerIsIntermediateOf(args) orelse false) return wrap(.scrolling_noop);
+    if (model.read.scrollViewerIsIntermediateOf(args) orelse false) return .scrolling_noop;
     return .{ .zoom_readback = @floatCast(model.read.scrollViewerZoomFactorOf(sender)) };
 }
 

@@ -9,14 +9,20 @@ const sample_def = @import("../../sample_def.zig");
 
 pub const State = struct {
     send: *const fn (model.Msg) void,
+    tip_open: u8 = 0,
 };
 
 pub const Msg = union(enum) {
     root: model.Msg,
+    tip_open: u8,
 };
 
 fn wrap(m: model.Msg) Msg {
     return .{ .root = m };
+}
+
+fn openTip(idx: u8) Msg {
+    return .{ .tip_open = idx };
 }
 
 pub fn create(p: Props, _: *anyopaque) !State {
@@ -26,6 +32,7 @@ pub fn create(p: Props, _: *anyopaque) !State {
 pub fn update(st: *State, m: Msg, _: *anyopaque) void {
     switch (m) {
         .root => |rm| st.send(rm),
+        .tip_open => |idx| st.tip_open = idx,
     }
 }
 
@@ -40,7 +47,7 @@ const src_hero = @embedFile("TeachingTipHero.txt");
 // Mirrors the working C# Reactor TeachingTipDemo: IsOpen is declarative state,
 // and OnClosed writes that state back so the next false->true edge reopens.
 fn tipOnClosed(ctx: anytype) zw.ui.view.Action {
-    return ctx.bind(null, .primary, wrap(.{ .tip_open = 0 }));
+    return ctx.bind(null, .primary, openTip(0));
 }
 
 fn tipSlot(ctx: anytype, key: []const u8) *RefSlot {
@@ -103,20 +110,20 @@ fn heroTip(ctx: anytype, s: *const model.State, open: bool, target: []const u8) 
 
 fn tipExample(ctx: anytype, button_key: []const u8, target_name: []const u8, idx: u8, tip: View) View {
     const button_slot = tipSlot(ctx, button_key);
-    const show_button = ctx.button("Show TeachingTip", wrap(.{ .tip_open = idx })).named(target_name);
+    const show_button = ctx.button("Show TeachingTip", openTip(idx)).named(target_name);
     return ctx.gridTemplate("*", "*", &.{
         ctx.ref(show_button, button_slot).at(0, 0),
         tip.at(0, 0),
     });
 }
 
-pub fn view(_: *const State, p: Props, ctx: *zw.ui.component.ViewCtx(Msg)) View {
+pub fn view(st: *const State, p: Props, ctx: *zw.ui.component.ViewCtx(Msg)) View {
     const a = ctx.arena.allocator();
     const s = p.g;
 
-    const tip1 = targetedTip(ctx, s.tip_open == 1, "tt-target-1", .auto, .{ .kind = .symbol, .value = "Refresh" });
-    const tip2 = nonTargetedTip(ctx, s.tip_open == 2);
-    const tip3 = heroTip(ctx, s, s.tip_open == 3, "tt-target-3");
+    const tip1 = targetedTip(ctx, st.tip_open == 1, "tt-target-1", .auto, .{ .kind = .symbol, .value = "Refresh" });
+    const tip2 = nonTargetedTip(ctx, st.tip_open == 2);
+    const tip3 = heroTip(ctx, s, st.tip_open == 3, "tt-target-3");
 
     const cards = a.alloc(View, 3) catch return model.pageAs(Msg, ctx, s, "", "", &.{}, wrap);
     cards[0] = ce.renderAs(Msg, ctx, .{

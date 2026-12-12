@@ -18,6 +18,7 @@ pub const State = struct {
     twoway: read.Text = .{},
     converter: read.Text = .{},
     listview_selected: i32 = -1,
+    dp_selected_ticks: i64 = 0,
 };
 
 pub const Msg = union(enum) {
@@ -25,6 +26,7 @@ pub const Msg = union(enum) {
     twoway_changed: read.Text,
     converter_changed: read.Text,
     listview_selection: i32,
+    dp_date_changed: i64,
     root: model.Msg,
 };
 
@@ -42,6 +44,7 @@ pub fn update(st: *State, m: Msg, _: *anyopaque) void {
         .twoway_changed => |t| st.twoway = t,
         .converter_changed => |t| st.converter = t,
         .listview_selection => |i| st.listview_selected = i,
+        .dp_date_changed => |ticks| st.dp_selected_ticks = ticks,
         .root => |rm| st.send(rm),
     }
 }
@@ -62,8 +65,8 @@ fn converterChanged(text: []const u8) Msg {
 fn listViewSelection(_: model.PayloadSink, sender: ?*anyopaque) Msg {
     return .{ .listview_selection = read.listViewSelectedIndexOf(sender) orelse -1 };
 }
-fn datePickerChanged(sink: model.PayloadSink, sender: ?*anyopaque) Msg {
-    return wrap(model.datePickerPayload(sink, sender));
+fn datePickerChanged(_: model.PayloadSink, sender: ?*anyopaque) Msg {
+    return .{ .dp_date_changed = read.datePickerDateOf(sender) orelse 0 };
 }
 
 const page_title = "Binding";
@@ -170,13 +173,13 @@ fn cardControls(ctx: anytype, st: *const State) View {
     return ctx.vstack(12, &.{ grid, inlineRtb(ctx, "modes", &oneway_twoway_paras) });
 }
 
-fn cardFunction(ctx: anytype, s: *const model.State) View {
+fn cardFunction(ctx: anytype, st: *const State) View {
     const picker = ctx.datePicker(.{
         .header = "Select a date",
         .on_date_changed = .{ .key = "bind-date", .action = ctx.payload("bind-date", datePickerChanged) },
     });
     var date_buf: [64]u8 = undefined;
-    const formatted = formatDate(&date_buf, s.dp_selected_ticks);
+    const formatted = formatDate(&date_buf, st.dp_selected_ticks);
     return ctx.vstack(8, &.{ picker, ctx.text(formatted).styled(model.body_style) });
 }
 
@@ -284,7 +287,7 @@ pub fn view(st: *const State, p: Props, ctx: *zw.ui.component.ViewCtx(Msg)) View
 
     const card3 = ce.renderAs(Msg, ctx, .{
         .header = sample_def.section(src_function, "header"),
-        .example = cardFunction(ctx, s),
+        .example = cardFunction(ctx, st),
         .source = sample_def.section(src_function, "xaml"),
         .source_open = s.source_open,
     }, wrap);

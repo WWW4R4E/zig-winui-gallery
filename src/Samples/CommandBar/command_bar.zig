@@ -12,6 +12,7 @@ pub const State = struct {
     cb_secondary: bool = false,
     cb_open: bool = false,
     cb_sticky: bool = false,
+    mf_pick: []const u8 = "",
 };
 
 pub const Msg = union(enum) {
@@ -19,6 +20,7 @@ pub const Msg = union(enum) {
     cb_secondary_remove,
     cb_open,
     cb_close,
+    mf_pick: []const u8,
     root: model.Msg,
 };
 
@@ -42,6 +44,7 @@ pub fn update(st: *State, m: Msg, _: *anyopaque) void {
             st.cb_open = false;
             st.cb_sticky = false;
         },
+        .mf_pick => |v| st.mf_pick = v,
         .root => |rm| st.send(rm),
     }
 }
@@ -78,9 +81,9 @@ fn resolvedSource(a: std.mem.Allocator, st: *const State) []const u8 {
     return text;
 }
 
-fn pickedLabel(s: *const model.State) ?[]const u8 {
+fn pickedLabel(st: *const State) ?[]const u8 {
     for (cb_labels) |label| {
-        if (std.mem.eql(u8, s.mf_pick, label)) return label;
+        if (std.mem.eql(u8, st.mf_pick, label)) return label;
     }
     return null;
 }
@@ -90,7 +93,7 @@ fn commandSpec(ctx: anytype, label: []const u8, glyph: []const u8, secondary: bo
         .text = label,
         .glyph = glyph,
         .is_secondary = secondary,
-        .click = ctx.bindAuto(wrap(.{ .mf_pick = label })),
+        .click = ctx.bindAuto(.{ .mf_pick = label }),
     };
 }
 
@@ -121,7 +124,7 @@ pub fn view(st: *const State, p: Props, ctx: *zw.ui.component.ViewCtx(Msg)) View
 
     const example = ctx.vstack(0, &.{
         bar,
-        ctx.text(if (pickedLabel(s)) |label| ctx.fmt("You clicked: {s}", .{label}) else "").styled(.{ .padding = .{ 0, 8, 0, 0 } }),
+        ctx.text(if (pickedLabel(st)) |label| ctx.fmt("You clicked: {s}", .{label}) else "").styled(.{ .padding = .{ 0, 8, 0, 0 } }),
     });
 
     const options = ctx.vstack(0, &.{

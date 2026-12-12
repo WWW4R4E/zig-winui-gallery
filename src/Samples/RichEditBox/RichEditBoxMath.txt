@@ -1,5 +1,6 @@
 --- header
 Rich edit box in math mode
 --- xaml
-<RichEditBox x:Name="MathEditor" Width="724" FontSize="16" />
-<!-- Math mode: SetMathMode(RichEditMathMode.MathOnly) -->
+<RichEditBox x:Name="mathEditor" FontSize="16" />
+--- c#
+mathEditor.TextDocument.SetMathMode(RichEditMathMode.MathOnly);

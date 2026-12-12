@@ -39,6 +39,11 @@ pub const Msg = union(enum) {
     cb_allow_history: bool,
     cb_allow_roaming: bool,
     cb_copy_clicked,
+    cb_paste_clicked,
+    cb_copy_image,
+    cb_paste_image,
+    cb_copy_files,
+    cb_paste_files,
     cb_monitor_toggle,
     cb_clear,
     cb_show_formats,
@@ -127,6 +132,26 @@ fn mirrorRoot(st: *State, rm: model.Msg) void {
                 st.cb_files_status = "StorageItems format is not available in the clipboard.";
             }
         },
+        .cb_files_picked => |path| {
+            if (path) |p| {
+                platform_support.copyFilesFromPath(p) catch |e| {
+                    zw.log.err("gallery: clipboard copy files failed: {s}\n", .{@errorName(e)});
+                    st.send(.{ .cb_files_copy_result = 0 });
+                };
+                std.heap.page_allocator.free(p);
+            }
+        },
+        .cb_files_paths_picked => |paths| {
+            const a = std.heap.page_allocator;
+            if (paths) |ps| {
+                platform_support.copyFilesFromPaths(ps) catch |e| {
+                    zw.log.err("gallery: clipboard multi-copy failed: {s}\n", .{@errorName(e)});
+                    st.send(.{ .cb_files_copy_result = 0 });
+                };
+                for (ps) |p| a.free(p);
+                a.free(ps);
+            }
+        },
         .cb_content_changed => {
             if (st.cb_monitor)
                 st.cb_other_status = platform_support.clipboardChangedStatus() catch "Clipboard content changed!\nClipboard is now empty.\n";
@@ -137,35 +162,60 @@ fn mirrorRoot(st: *State, rm: model.Msg) void {
 
 pub fn update(st: *State, m: Msg, _: *anyopaque) void {
     switch (m) {
-        .cb_text_changed => |t| {
-            st.cb_text = t;
-            st.send(.{ .cb_text_changed = t });
-        },
-        .cb_allow_history => |v| {
-            st.cb_allow_history = v;
-            st.send(.{ .cb_allow_history = v });
-        },
-        .cb_allow_roaming => |v| {
-            st.cb_allow_roaming = v;
-            st.send(.{ .cb_allow_roaming = v });
-        },
+        .cb_text_changed => |t| st.cb_text = t,
+        .cb_allow_history => |v| st.cb_allow_history = v,
+        .cb_allow_roaming => |v| st.cb_allow_roaming = v,
         .cb_copy_clicked => {
+            platform_support.copyText(st.cb_text.slice()) catch |e| {
+                zw.log.err("gallery: clipboard copy failed: {s}\n", .{@errorName(e)});
+            };
             st.cb_copy_confirm = true;
             st.cb_copy_confirm_gen +%= 1;
-            st.send(.cb_copy_clicked);
+            st.send(.{ .cb_copy_clicked = st.cb_copy_confirm_gen });
+        },
+        .cb_paste_clicked => {
+            platform_support.pasteText() catch |e| {
+                zw.log.err("gallery: clipboard read failed: {s}\n", .{@errorName(e)});
+            };
+            platform_support.queryRequestedOperation() catch {};
+        },
+        .cb_copy_image => platform_support.copyImage() catch |e| {
+            zw.log.err("gallery: clipboard copy image failed: {s}\n", .{@errorName(e)});
+            st.send(.{ .cb_image_copy_result = false });
+        },
+        .cb_paste_image => platform_support.pasteImage() catch |e| {
+            zw.log.err("gallery: clipboard paste image failed: {s}\n", .{@errorName(e)});
+            st.send(.{ .cb_image_paste_result = .failed });
+        },
+        .cb_copy_files => platform_support.pickClipboardFiles() catch |e| {
+            zw.log.err("gallery: clipboard file pick failed: {s}\n", .{@errorName(e)});
+        },
+        .cb_paste_files => {
+            platform_support.pasteFiles() catch |e| {
+                zw.log.err("gallery: clipboard paste files failed: {s}\n", .{@errorName(e)});
+                st.send(.{ .cb_files_paste_result = null });
+            };
+            platform_support.queryRequestedOperation() catch {};
         },
         .cb_monitor_toggle => {
             st.cb_monitor = !st.cb_monitor;
             st.cb_other_status = if (st.cb_monitor) "Monitoring clipboard changes..." else "Stopped monitoring clipboard changes.";
-            st.send(.cb_monitor_toggle);
+            if (st.cb_monitor) {
+                platform_support.subscribeContentChanged() catch |e| {
+                    zw.log.err("gallery: clipboard ContentChanged subscribe failed: {s}\n", .{@errorName(e)});
+                };
+            } else {
+                platform_support.unsubscribeContentChanged();
+            }
         },
         .cb_clear => {
+            platform_support.clearClipboard() catch |e| {
+                zw.log.err("gallery: clipboard clear failed: {s}\n", .{@errorName(e)});
+            };
             st.cb_other_status = "Clipboard has been cleared.";
-            st.send(.cb_clear);
         },
         .cb_show_formats => {
             st.cb_other_status = platform_support.clipboardFormats() catch "The clipboard is empty.\n";
-            st.send(.cb_show_formats);
         },
         .cb_copy_options => {
             const text = st.cb_text.slice();
@@ -173,7 +223,8 @@ pub fn update(st: *State, m: Msg, _: *anyopaque) void {
                 st.cb_history_status = "Please enter text to copy.";
             } else {
                 var ok = true;
-                platform_support.copyTextWithOptions(text, st.cb_allow_history, st.cb_allow_roaming) catch {
+                platform_support.copyTextWithOptions(text, st.cb_allow_history, st.cb_allow_roaming) catch |e| {
+                    zw.log.err("gallery: clipboard copy-with-options failed: {s}\n", .{@errorName(e)});
                     ok = false;
                 };
                 st.cb_history_status = if (!ok)
@@ -181,7 +232,6 @@ pub fn update(st: *State, m: Msg, _: *anyopaque) void {
                 else
                     std.fmt.allocPrint(std.heap.page_allocator, "Text copied to clipboard. History: {s}. Roaming: {s}.", .{ if (st.cb_allow_history) "allowed" else "excluded", if (st.cb_allow_roaming) "allowed" else "excluded" }) catch "Text copied to clipboard.";
             }
-            st.send(.cb_copy_options);
         },
         .incoming => |rm| mirrorRoot(st, rm),
         .root => |rm| {
@@ -274,7 +324,7 @@ pub fn view(st: *const State, p: Props, ctx: *zw.ui.component.ViewCtx(Msg)) View
     }).styled(.{ .h_align = .left });
 
     const paste_example = ctx.vstack(0, &.{
-        ctx.button("Paste Text from the Clipboard", wrap(.cb_paste_clicked))
+        ctx.button("Paste Text from the Clipboard", .cb_paste_clicked)
             .styled(.{ .margin = .{ 0, 0, 0, 10 } }),
         underlineLabel(ctx),
         ctx.text(st.cb_paste_text).styled(.{
@@ -291,8 +341,8 @@ pub fn view(st: *const State, p: Props, ctx: *zw.ui.component.ViewCtx(Msg)) View
         .automation_name = "Source image to copy",
     });
     const image_buttons = ctx.hstack(8, &.{
-        ctx.button("Copy Image to Clipboard", wrap(.cb_copy_image)),
-        ctx.button("Paste Image from Clipboard", wrap(.cb_paste_image)),
+        ctx.button("Copy Image to Clipboard", .cb_copy_image),
+        ctx.button("Paste Image from Clipboard", .cb_paste_image),
     });
     const image_status = ctx.text(st.cb_image_status).styled(.{
         .foreground = .{ .theme = Theme.system_success },
@@ -317,8 +367,8 @@ pub fn view(st: *const State, p: Props, ctx: *zw.ui.component.ViewCtx(Msg)) View
     }).styled(.{ .h_align = .left });
 
     const files_buttons = ctx.hstack(8, &.{
-        ctx.button("Copy Files to Clipboard", wrap(.cb_copy_files)),
-        ctx.button("Paste Files from Clipboard", wrap(.cb_paste_files)),
+        ctx.button("Copy Files to Clipboard", .cb_copy_files),
+        ctx.button("Paste Files from Clipboard", .cb_paste_files),
     });
     const files_example = ctx.vstack(10, &.{
         files_buttons,

@@ -99,7 +99,7 @@ pub fn render(s: *const model.State, ctx: *model.VCtx, page_view: View) View {
         &.{"No results found"}
     else
         matches.items;
-    const search = ctx.ref(ctx.autoSuggestBox(.{
+    var search_view = ctx.autoSuggestBox(.{
         .text = query,
         .placeholder_text = "Search controls and samples...",
         .query_icon_glyph = "\u{E721}",
@@ -107,7 +107,17 @@ pub fn render(s: *const model.State, ctx: *model.VCtx, page_view: View) View {
         .suggestions = ctx.listStr(suggestions),
         .on_text_changed = ctx.textChanged("title-search", model.makeTitleSearch),
         .on_query_submitted = ctx.payloadArgsClick("title-search-submit", titleSearchSubmitted),
-    }).styled(.{ .max_width = 580, .h_align = .stretch, .v_align = .center }), search_ref.value.?);
+    }).styled(.{ .max_width = 580, .h_align = .stretch, .v_align = .center });
+    search_view = ctx.withKeyboardAccelerators(search_view, &.{model.VCtx.accelerator(70, 1)});
+    const ctrl_f_invoked = ctx.keyboardAcceleratorInvokedPayload("ctrl-f", onCtrlF);
+    var search_events = std.ArrayListUnmanaged(model.View.GeneratedEvent).empty;
+    switch (search_view) {
+        .generated => |g| search_events.appendSlice(ctx.arena.allocator(), g.events) catch {},
+        else => {},
+    }
+    search_events.appendSlice(ctx.arena.allocator(), &ctrl_f_invoked) catch {};
+    search_view = ctx.withEvents(search_view, search_events.items);
+    const search = ctx.ref(search_view, search_ref.value.?);
     const title_bar = ctx.titleBar("shell-titlebar", .{
         .title = "WinUI Gallery",
         .subtitle = "zig",
@@ -117,13 +127,9 @@ pub fn render(s: *const model.State, ctx: *model.VCtx, page_view: View) View {
         .icon_uri = s.icon_uri,
         .content = search,
     });
-    var root = ctx.gridTemplate("auto *", "*", &.{
+    const root = ctx.gridTemplate("auto *", "*", &.{
         title_bar.at(0, null),
         nav.at(1, null),
     }).styled(.{ .min_width = 640, .min_height = 500 });
-    root = ctx.withKeyboardAccelerators(root, &.{
-        model.VCtx.accelerator(70, 1),
-    });
-    root = ctx.withEvents(root, &ctx.keyboardAcceleratorInvokedPayload("ctrl-f", onCtrlF));
     return root;
 }

@@ -175,16 +175,11 @@ pub fn build(b: *std.Build) void {
     embed_opts.addOption([]const u8, "control_info_data", @embedFile("assets/data/ControlInfoData.json"));
     const embed_opts_mod = embed_opts.createModule();
 
-    const gallery_mod = b.createModule(.{
-        .root_source_file = b.path("src/main.zig"),
-        .target = target,
-        .optimize = optimize,
-        .imports = &.{
-            .{ .name = "zig_winui_reactor", .module = reactor_mod },
-            .{ .name = "win32", .module = win32_mod },
-            .{ .name = "build_options", .module = embed_opts_mod },
-        },
-    });
+    const gallery_mod = b.createModule(.{ .root_source_file = b.path("src/main.zig"), .target = target, .optimize = optimize, .imports = &.{
+        .{ .name = "zig_winui_reactor", .module = reactor_mod },
+        .{ .name = "win32", .module = win32_mod },
+        .{ .name = "build_options", .module = embed_opts_mod },
+    }, .strip = true });
 
     gallery_mod.addWin32ResourceFile(.{ .file = b.path("app.rc") });
 

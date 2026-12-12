@@ -12,6 +12,7 @@ const read = model.read;
 pub const Props = @import("../../page_components.zig").Props;
 const page_shell = @import("../../page_shell.zig");
 const sample_code_presenter = @import("../../sample_code_presenter.zig");
+const platform_support = @import("../../platform_support.zig");
 const icon_data = @import("../../SampleSupport/icon_data.zig");
 
 pub const State = struct {
@@ -23,6 +24,7 @@ pub const State = struct {
 pub const Msg = union(enum) {
     filter_changed: read.Text,
     selected_changed: i32,
+    icon_copy_glyph: []const u8,
     root: model.Msg,
 };
 
@@ -41,6 +43,11 @@ pub fn update(st: *State, m: Msg, _: *anyopaque) void {
             st.selected_index = 0;
         },
         .selected_changed => |i| st.selected_index = i,
+        .icon_copy_glyph => |glyph| {
+            platform_support.copyText(glyph) catch |e| {
+                zw.log.err("gallery: icon glyph copy failed: {s}\n", .{@errorName(e)});
+            };
+        },
         .root => |rm| st.send(rm),
     }
 }
@@ -253,7 +260,7 @@ pub fn view(st: *const State, p: Props, ctx: *zw.ui.component.ViewCtx(Msg)) View
         const copy_text = std.heap.page_allocator.dupe(u8, ch) catch ch;
         const copy_glyph = ctx.buttonWith(
             ctx.fontIcon(.{ .glyph = glyph_view, .font_size = 48 }).styled(.{ .foreground = .{ .theme = Theme.primary_text } }),
-            wrap(.{ .icon_copy_glyph = copy_text }),
+            .{ .icon_copy_glyph = copy_text },
         ).styled(.{
             .margin = .{ 0, 0, 8, 0 },
             .h_align = .left,

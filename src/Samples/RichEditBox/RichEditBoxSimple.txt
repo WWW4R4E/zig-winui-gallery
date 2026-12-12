@@ -1,4 +1,4 @@
 --- header
 A simple text editor using RichEditBox.
 --- xaml
-<RichEditBox AutomationProperties.Name="simple text editor" />
+<RichEditBox x:Name="editor" AutomationProperties.Name="simple text editor"/>

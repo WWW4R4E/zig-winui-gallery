@@ -7,6 +7,8 @@ const format_bridge = zw.ui.adapter.rich_edit_format;
 
 const ce = @import("../../control_example.zig");
 const model = @import("../../model.zig");
+const page_sinks = @import("../../page_sinks.zig");
+const platform_support = @import("../../platform_support.zig");
 const View = model.View;
 const Theme = model.Theme;
 const sample_code_presenter = @import("../../sample_code_presenter.zig");
@@ -26,6 +28,7 @@ pub const State = struct {
     color_tick: u64 = 0,
     find_text: []const u8 = "",
     find_tick: u64 = 0,
+    reb_rtf_status: []const u8 = "",
 };
 
 pub const Msg = union(enum) {
@@ -35,6 +38,9 @@ pub const Msg = union(enum) {
     italic,
     color_set: u32,
     find_changed: model.read.Text,
+    reb_open_rtf,
+    reb_save_rtf,
+    incoming: model.Msg,
     root: model.Msg,
 };
 
@@ -42,8 +48,64 @@ fn wrap(m: model.Msg) Msg {
     return .{ .root = m };
 }
 
+fn sinkPush(raw: *anyopaque, rm: model.Msg) void {
+    const sender: *zw.ui.component.Sender(Msg) = @ptrCast(@alignCast(raw));
+    sender.push(sender.host, .{ .incoming = rm });
+}
+
+pub fn unmount(_: *State, user: *anyopaque) void {
+    const inst: *zw.ui.component.InstanceFor(@This()) = @ptrCast(@alignCast(user));
+    page_sinks.unregister("rich-edit-box", &inst.vctx.sender);
+}
+
 pub fn create(p: Props, _: *anyopaque) !State {
     return .{ .send = p.send };
+}
+
+fn mirrorRoot(st: *State, rm: model.Msg) void {
+    switch (rm) {
+        .sp_picked => |r| {
+            const owned = r.path;
+            const path = owned orelse "";
+            const fmt = std.fmt.allocPrint;
+            const a = std.heap.page_allocator;
+            switch (r.which) {
+                .rtf_open => {
+                    st.reb_rtf_status = if (owned != null)
+                        fmt(a, "Opened: {s}", .{path}) catch "Opened"
+                    else
+                        "Open canceled.";
+                    if (owned != null and path.len != 0) {
+                        const io = std.Io.Threaded.global_single_threaded.io();
+                        if (std.Io.Dir.cwd().readFileAlloc(io, path, a, std.Io.Limit.limited(64 * 1024 * 1024))) |bytes| {
+                            defer a.free(bytes);
+                            if (!zw.ui.adapter.rich_edit_text.setRtfText(bytes)) {
+                                zw.log.err("gallery: load RTF content failed\n", .{});
+                            }
+                        } else |e| {
+                            zw.log.err("gallery: read RTF file failed: {s}\n", .{@errorName(e)});
+                        }
+                    }
+                },
+                .rtf_save => {
+                    st.reb_rtf_status = if (owned != null)
+                        fmt(a, "Saved: {s}", .{path}) catch "Saved"
+                    else
+                        "Save canceled.";
+                    if (owned != null and path.len != 0) {
+                        if (zw.ui.adapter.rich_edit_text.getRtfText()) |rtf| {
+                            defer a.free(rtf);
+                            zw.ui.storage_pickers.writeTextFile(path, rtf) catch |e| {
+                                zw.log.err("gallery: save RTF content failed: {s}\n", .{@errorName(e)});
+                            };
+                        }
+                    }
+                },
+                else => {},
+            }
+        },
+        else => {},
+    }
 }
 
 pub fn update(st: *State, m: Msg, _: *anyopaque) void {
@@ -72,7 +134,17 @@ pub fn update(st: *State, m: Msg, _: *anyopaque) void {
             st.find_text = std.heap.page_allocator.dupe(u8, t.slice()) catch "";
             st.find_tick +%= 1;
         },
-        .root => |rm| st.send(rm),
+        .reb_open_rtf => platform_support.pickRtfOpen() catch |e| {
+            zw.log.err("gallery: open RTF pick failed: {s}\n", .{@errorName(e)});
+        },
+        .reb_save_rtf => platform_support.pickRtfSave() catch |e| {
+            zw.log.err("gallery: save RTF pick failed: {s}\n", .{@errorName(e)});
+        },
+        .incoming => |rm| mirrorRoot(st, rm),
+        .root => |rm| {
+            mirrorRoot(st, rm);
+            st.send(rm);
+        },
     }
 }
 
@@ -80,21 +152,19 @@ pub fn should_update(a: Props, b: Props) bool {
     return a.tick != b.tick;
 }
 
-const preset_text = "Text with clipboard options";
-
 const math_paras = [_]ri.ParagraphSpec{
-    .{ .runs = &.{.{ .text = "Math mode enables users to have input automatically recognized and converted to math expressions while being received." }} },
-    .{ .runs = &.{
+    .{ .margin = .{ 0, 0, 0, 4 }, .runs = &.{.{ .text = "Math mode enables users to have input automatically recognized and converted to math expressions while being received." }} },
+    .{ .margin = .{ 0, 0, 0, 4 }, .runs = &.{
         .{ .text = "It uses " },
         .{ .text = "Unicode Nearly Plain-Text Encoding of Mathematics", .link = .{ .uri = "https://www.unicode.org/notes/tn28/" } },
         .{ .text = ", which allows mathematical notation to be represented in a linear format and automatically converted into proper math equations." },
     } },
-    .{ .runs = &.{.{ .text = "For example, \"4^2\" is converted to \"4²\", and \"\\pi\" is converted to \"π\"." }} },
-    .{ .runs = &.{.{ .text = "Enabling math mode in a RichEditBox automatically switches the input font to Cambria Math. Additionally, toggling math mode clears any existing content and undo stack." }} },
+    .{ .margin = .{ 0, 0, 0, 4 }, .runs = &.{.{ .text = "For example, \"4^2\" is converted to \"4²\", and \"\\pi\" is converted to \"π\"." }} },
+    .{ .margin = .{ 0, 0, 0, 4 }, .runs = &.{.{ .text = "Enabling math mode in a RichEditBox automatically switches the input font to Cambria Math. Additionally, toggling math mode clears any existing content and undo stack." }} },
 };
 
 const mathml_paras = [_]ri.ParagraphSpec{
-    .{ .runs = &.{
+    .{ .margin = .{ 0, 0, 0, 4 }, .runs = &.{
         .{ .text = "The " },
         .{ .text = "SetMathML", .semi_bold = true },
         .{ .text = " method takes a " },
@@ -103,21 +173,21 @@ const mathml_paras = [_]ri.ParagraphSpec{
         .{ .text = "RichEditBox", .semi_bold = true },
         .{ .text = " .  It replaces any existing equation with the new one." },
     } },
-    .{ .runs = &.{
+    .{ .margin = .{ 0, 0, 0, 4 }, .runs = &.{
         .{ .text = "The " },
         .{ .text = "GetMathML", .semi_bold = true },
         .{ .text = " method retrieves the MathML string of the equation from the " },
         .{ .text = "RichEditBox", .semi_bold = true },
         .{ .text = " . However, it only works if the equation is in a single line. If the text spans multiple lines, it returns an empty string, but the equation will still be rendered correctly." },
     } },
-    .{ .runs = &.{
+    .{ .margin = .{ 0, 0, 0, 4 }, .runs = &.{
         .{ .text = "Setting the math mode in the " },
         .{ .text = "RichEditBox", .semi_bold = true },
         .{ .text = " is necessary to use these methods. it can be enabled using " },
         .{ .text = "SetMathMode(RichEditMathMode.MathOnly)", .font_family = "Consolas" },
         .{ .text = " ." },
     } },
-    .{ .runs = &.{
+    .{ .margin = .{ 0, 0, 0, 4 }, .runs = &.{
         .{ .text = "SetMathML", .semi_bold = true },
         .{ .text = " and " },
         .{ .text = "GetMathML", .semi_bold = true },
@@ -131,12 +201,6 @@ const source_custom_editor = @embedFile("RichEditBoxCustomEditor.txt");
 const source_math = @embedFile("RichEditBoxMath.txt");
 const source_mathml = @embedFile("RichEditBoxMathml.txt");
 
-const EditCtx = struct { slot: *RefSlot, text: []const u8 };
-fn runPresetText(raw: ?*anyopaque) ?*anyopaque {
-    const ec: *EditCtx = @ptrCast(@alignCast(raw.?));
-    zw.ui.adapter.rich_edit_text.setDocumentText(ec.slot.obj, ec.text);
-    return null;
-}
 fn editorSlot(ctx: anytype, key: []const u8) *RefSlot {
     const slot_key = std.fmt.allocPrint(ctx.arena.allocator(), "{s}-slot", .{key}) catch key;
     const slot = ctx.useRef(?*RefSlot, slot_key, null);
@@ -144,15 +208,14 @@ fn editorSlot(ctx: anytype, key: []const u8) *RefSlot {
     return slot.value.?;
 }
 
-fn editWithText(ctx: anytype, key: []const u8, text: []const u8, child: View) View {
-    const a = ctx.arena.allocator();
-    const fx_key = std.fmt.allocPrint(a, "{s}-fx", .{key}) catch key;
-    const slot = editorSlot(ctx, key);
-    const ec = ctx.useRef(EditCtx, fx_key, .{ .slot = slot, .text = text });
-    ec.value.slot = slot;
-    ec.value.text = text;
-    ctx.useEffect(fx_key, 0, @ptrCast(&ec.value), runPresetText, null);
-    return ctx.ref(child, slot);
+fn toolbarButton(ctx: anytype, glyph: []const u8, msg: Msg, name: []const u8) View {
+    return ctx.buttonWith(ctx.fontIcon(.{ .glyph = glyph }), msg).styled(.{
+        .border_thickness = .{ 0, 0, 0, 0 },
+        .background = .{ .solid = 0x00000000 },
+        .margin = .{ 0, 0, 8, 0 },
+        .tool_tip = name,
+        .automation_name = name,
+    });
 }
 
 fn mathChanged(_: model.PayloadSink, sender: ?*anyopaque) Msg {
@@ -216,15 +279,20 @@ pub fn view(st: *const State, p: Props, ctx: *zw.ui.component.ViewCtx(Msg)) View
 
     const s = p.g;
 
-    const box1 = editWithText(ctx, "reb-simple", preset_text, ctx.richEditBox(.{
-        .accepts_return = true,
-    }).styled(.{ .width = 480, .height = 160, .h_align = .left }));
+    page_sinks.register("rich-edit-box", &ctx.sender, sinkPush);
 
-    const box2 = editWithText(ctx, "reb-menu", preset_text, ctx.richEditBox(.{}).styled(.{
-        .width = 480,
-        .height = 120,
+    const box1 = ctx.richEditBox(.{}).styled(.{
+        .automation_name = "simple text editor",
+        .h_align = .stretch,
+    });
+
+    const box2 = ctx.richEditBox(.{}).styled(.{
+        .width = 800,
+        .height = 200,
         .h_align = .left,
-    }));
+        .automation_name = "editor with custom menu",
+        .share_menu = true,
+    });
 
     var swatch_cells: [swatches.len]View = undefined;
     for (swatches, 0..) |sw, i| {
@@ -249,20 +317,24 @@ pub fn view(st: *const State, p: Props, ctx: *zw.ui.component.ViewCtx(Msg)) View
     });
     const color_flyout = ctx.flyout(palette, .{ .placement = .bottom });
 
-    const toolbar = ctx.hstack(4, &.{
-        ctx.buttonWith(ctx.fontIcon(.{ .glyph = "\u{E8E5}", .font_size = 16 }), wrap(.reb_open_rtf)).styled(.{ .tool_tip = "Open file" }),
-        ctx.buttonWith(ctx.fontIcon(.{ .glyph = "\u{E74E}", .font_size = 16 }), wrap(.reb_save_rtf)).styled(.{ .tool_tip = "Save file" }),
-        ctx.buttonWith(ctx.fontIcon(.{ .glyph = "\u{E8DD}", .font_size = 16 }), .bold).styled(.{ .tool_tip = "Bold" }),
-        ctx.buttonWith(ctx.fontIcon(.{ .glyph = "\u{E8DB}", .font_size = 16 }), .italic).styled(.{ .tool_tip = "Italic" }),
-        ctx.dropDownButton(ctx.text("Font color"), color_flyout, .{}).styled(.{ .tool_tip = "Font color" }),
-    });
-    const find_row = ctx.hstack(8, &.{
-        ctx.text("Find:").styled(.{ .v_align = .center }),
+    const open_file_button = toolbarButton(ctx, "\u{E8E5}", .reb_open_rtf, "Open file").named("openFileButton");
+    const save_button = toolbarButton(ctx, "\u{E74E}", .reb_save_rtf, "Save file").rightOf("openFileButton");
+    const bold_button = toolbarButton(ctx, "\u{E8DD}", .bold, "Bold").leftOf("italicButton");
+    const italic_button = toolbarButton(ctx, "\u{E8DB}", .italic, "Italic").named("italicButton").leftOf("fontColorButton");
+    const font_color_button = ctx.dropDownButton(ctx.symbolIcon(.{ .symbol = .font_color }), color_flyout, .{}).styled(.{
+        .border_thickness = .{ 0, 0, 0, 0 },
+        .background = .{ .solid = 0x00000000 },
+        .tool_tip = "Font color",
+        .automation_name = "Font color",
+    }).named("fontColorButton").alignRightWithPanel(true);
+    const find_row = ctx.hstack(0, &.{
+        ctx.text("Find:").styled(.{ .v_align = .center, .margin = .{ 0, 0, 0, 4 } }),
         ctx.textBoxConfig(.{ .on_text_changed = ctx.textChanged("reb-find", makeFind) }).styled(.{
             .width = 224,
+            .margin = .{ 10, 0, 0, 0 },
             .placeholder_text = "Enter search text",
         }),
-    });
+    }).styled(.{ .margin = .{ 0, 10, 0, 0 } }).below("editor").alignLeftWith("editor");
 
     const editor3_slot = editorSlot(ctx, "reb-editor");
     zw.ui.adapter.rich_edit_text.setRtfEditorSlot(editor3_slot);
@@ -287,13 +359,24 @@ pub fn view(st: *const State, p: Props, ctx: *zw.ui.component.ViewCtx(Msg)) View
     ctx.useEffect("reb-color", st.color_tick, @ptrCast(&tb.value), runColor, null);
     ctx.useEffect("reb-find", st.find_tick, @ptrCast(&tb.value), runFind, null);
 
-    const editor = editWithText(ctx, "reb-editor", preset_text, ctx.richEditBox(.{}).styled(.{
+    const editor = ctx.ref(ctx.richEditBox(.{}).styled(.{
         .height = 200,
         .min_width = 300,
         .h_align = .stretch,
         .automation_name = "Custom editor",
-    }));
-    const custom_editor = ctx.vstack(8, &.{ toolbar, editor, find_row });
+    }), editor3_slot).named("editor").below("openFileButton").alignLeftWithPanel(true).alignRightWithPanel(true);
+    const custom_editor = ctx.relativePanel(&.{
+        open_file_button,
+        save_button,
+        bold_button,
+        italic_button,
+        font_color_button,
+        editor,
+        find_row,
+    }, .{}).styled(.{
+        .margin = .{ 0, 0, 0, 20 },
+        .h_align = .stretch,
+    });
 
     const math_intro = rich.block(ctx, "reb-math-intro", &math_paras, null);
     const math_editor = ctx.richEditBox(.{ .math_mode = 1 }).styled(.{
@@ -332,6 +415,7 @@ pub fn view(st: *const State, p: Props, ctx: *zw.ui.component.ViewCtx(Msg)) View
     cards[0] = ce.renderAs(Msg, ctx, .{
         .header = sample_def.section(source_simple, "header"),
         .example = box1,
+        .horizontal_content_alignment = .stretch,
         .source = sample_def.section(source_simple, "xaml"),
         .source_open = false,
     }, wrap);
@@ -344,6 +428,7 @@ pub fn view(st: *const State, p: Props, ctx: *zw.ui.component.ViewCtx(Msg)) View
     cards[2] = ce.renderAs(Msg, ctx, .{
         .header = sample_def.section(source_custom_editor, "header"),
         .example = custom_editor,
+        .horizontal_content_alignment = .stretch,
         .source = sample_def.section(source_custom_editor, "xaml"),
         .source_open = false,
     }, wrap);
@@ -357,6 +442,7 @@ pub fn view(st: *const State, p: Props, ctx: *zw.ui.component.ViewCtx(Msg)) View
         .header = sample_def.section(source_mathml, "header"),
         .example = mathml_example,
         .options = set_formula,
+        .horizontal_content_alignment = .stretch,
         .source = sample_def.section(source_mathml, "xaml"),
         .source_open = false,
     }, wrap);

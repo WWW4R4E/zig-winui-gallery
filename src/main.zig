@@ -509,16 +509,11 @@ const Gallery = struct {
 
     pub fn update(s: *State, msg: Msg, ctx: *anyopaque) void {
         switch (msg) {
-            .cb_copy_clicked => {
-                platform_support.copyText(s.cb_text.slice()) catch |e| {
-                    zw.log.err("gallery: clipboard copy failed: {s}\n", .{@errorName(e)});
-                };
-                s.cb_copy_confirm = true;
-                s.cb_copy_confirm_gen += 1;
+            .cb_copy_clicked => |gen| {
                 if (gallery_host) |comp| {
                     const st = std.heap.page_allocator.create(CopyHideState) catch null;
                     if (st) |state| {
-                        state.* = .{ .gen = s.cb_copy_confirm_gen };
+                        state.* = .{ .gen = gen };
                         comp.spawnBackground(state, copyHideTask, copyHideCleanup) catch |e| {
                             zw.log.err("gallery: copy-confirm timer failed: {s}\n", .{@errorName(e)});
                             std.heap.page_allocator.destroy(state);
@@ -540,61 +535,6 @@ const Gallery = struct {
                     theme_switch.setApplicationTheme(if (scheme == .dark) 1 else 0);
                 }
             },
-            .cb_paste_clicked => {
-                platform_support.pasteText() catch |e| {
-                    zw.log.err("gallery: clipboard read failed: {s}\n", .{@errorName(e)});
-                };
-                platform_support.queryRequestedOperation() catch {};
-            },
-            .cb_clear => {
-                platform_support.clearClipboard() catch |e| {
-                    zw.log.err("gallery: clipboard clear failed: {s}\n", .{@errorName(e)});
-                };
-                s.cb_other_status = "Clipboard has been cleared.";
-            },
-            .cb_copy_image => platform_support.copyImage() catch |e| {
-                zw.log.err("gallery: clipboard copy image failed: {s}\n", .{@errorName(e)});
-                if (gallery_host) |comp| comp.send(.{ .cb_image_copy_result = false });
-            },
-            .cb_paste_image => platform_support.pasteImage() catch |e| {
-                zw.log.err("gallery: clipboard paste image failed: {s}\n", .{@errorName(e)});
-                if (gallery_host) |comp| comp.send(.{ .cb_image_paste_result = .failed });
-            },
-            .cb_copy_files => platform_support.pickClipboardFiles() catch |e| {
-                zw.log.err("gallery: clipboard file pick failed: {s}\n", .{@errorName(e)});
-            },
-            .cb_files_picked => |path| {
-                if (path) |p| {
-                    platform_support.copyFilesFromPath(p) catch |e| {
-                        zw.log.err("gallery: clipboard copy files failed: {s}\n", .{@errorName(e)});
-                        if (gallery_host) |comp| comp.send(.{ .cb_files_copy_result = 0 });
-                    };
-                    std.heap.page_allocator.free(p);
-                }
-            },
-            .cb_files_paths_picked => |paths| {
-                const a = std.heap.page_allocator;
-                if (paths) |ps| {
-                    platform_support.copyFilesFromPaths(ps) catch |e| {
-                        zw.log.err("gallery: clipboard multi-copy failed: {s}\n", .{@errorName(e)});
-                        if (gallery_host) |comp| comp.send(.{ .cb_files_copy_result = 0 });
-                    };
-                    for (ps) |p| a.free(p);
-                    a.free(ps);
-                }
-            },
-            .cb_paste_files => {
-                platform_support.pasteFiles() catch |e| {
-                    zw.log.err("gallery: clipboard paste files failed: {s}\n", .{@errorName(e)});
-                    if (gallery_host) |comp| comp.send(.{ .cb_files_paste_result = null });
-                };
-                platform_support.queryRequestedOperation() catch {};
-            },
-            .icon_copy_glyph => |glyph| {
-                platform_support.copyText(glyph) catch |e| {
-                    zw.log.err("gallery: icon glyph copy failed: {s}\n", .{@errorName(e)});
-                };
-            },
             .copy_button_click => |text| {
                 platform_support.copyText(text) catch |e| {
                     zw.log.err("gallery: copy button failed: {s}\n", .{@errorName(e)});
@@ -605,96 +545,15 @@ const Gallery = struct {
                     zw.log.err("gallery: copy link failed: {s}\n", .{@errorName(e)});
                 };
             },
-            .cb_show_formats => {
-                s.cb_other_status = platform_support.clipboardFormats() catch "The clipboard is empty.\n";
-            },
-            .cb_content_changed => {
-                if (!s.cb_monitor) return;
-                s.cb_other_status = platform_support.clipboardChangedStatus() catch "Clipboard content changed!\nClipboard is now empty.\n";
-            },
-            .cb_monitor_toggle => {
-                if (s.cb_monitor) {
-                    platform_support.unsubscribeContentChanged();
-                } else {
-                    platform_support.subscribeContentChanged() catch |e| {
-                        zw.log.err("gallery: clipboard ContentChanged subscribe failed: {s}\n", .{@errorName(e)});
-                    };
-                }
-            },
-            .cb_copy_options => {
-                const text = s.cb_text.slice();
-                if (text.len == 0) {
-                    s.cb_history_status = "Please enter text to copy.";
-                } else {
-                    var ok = true;
-                    platform_support.copyTextWithOptions(text, s.cb_allow_history, s.cb_allow_roaming) catch |e| {
-                        zw.log.err("gallery: clipboard copy-with-options failed: {s}\n", .{@errorName(e)});
-                        ok = false;
-                    };
-                    s.cb_history_status = if (!ok)
-                        "Error copying content to clipboard."
-                    else
-                        std.fmt.allocPrint(std.heap.page_allocator, "Text copied to clipboard. History: {s}. Roaming: {s}.", .{ if (s.cb_allow_history) "allowed" else "excluded", if (s.cb_allow_roaming) "allowed" else "excluded" }) catch "Text copied to clipboard.";
-                }
-            },
             .sp_pick_single => platform_support.pickSingleFile(s) catch |e| {
                 zw.log.err("gallery: pick single file failed: {s}\n", .{@errorName(e)});
-            },
-            .sp_pick_multi => platform_support.pickMultiFile(s) catch |e| {
-                zw.log.err("gallery: pick multi file failed: {s}\n", .{@errorName(e)});
-            },
-            .sp_save_file => platform_support.saveFile(s) catch |e| {
-                zw.log.err("gallery: save file failed: {s}\n", .{@errorName(e)});
-            },
-            .sp_pick_folder => platform_support.pickFolder(s) catch |e| {
-                zw.log.err("gallery: pick folder failed: {s}\n", .{@errorName(e)});
-            },
-            .sp_pick_thumb => platform_support.pickThumb() catch |e| {
-                zw.log.err("gallery: pick thumb failed: {s}\n", .{@errorName(e)});
-            },
-            .sp_select_folder => platform_support.selectSuggestedFolder() catch |e| {
-                zw.log.err("gallery: select folder failed: {s}\n", .{@errorName(e)});
-            },
-            .reb_open_rtf => platform_support.pickRtfOpen() catch |e| {
-                zw.log.err("gallery: open RTF pick failed: {s}\n", .{@errorName(e)});
-            },
-            .reb_save_rtf => platform_support.pickRtfSave() catch |e| {
-                zw.log.err("gallery: save RTF pick failed: {s}\n", .{@errorName(e)});
-            },
-            .sp_picked => |r| {
-                const path = r.path orelse "";
-                if (r.which == .save and path.len != 0) {
-                    zw.ui.storage_pickers.writeTextFile(path, s.sp_content.slice()) catch |e| {
-                        zw.log.err("gallery: save file content failed: {s}\n", .{@errorName(e)});
-                    };
-                } else if (r.which == .rtf_save and path.len != 0) {
-                    if (zw.ui.adapter.rich_edit_text.getRtfText()) |rtf| {
-                        defer std.heap.page_allocator.free(rtf);
-                        zw.ui.storage_pickers.writeTextFile(path, rtf) catch |e| {
-                            zw.log.err("gallery: save RTF content failed: {s}\n", .{@errorName(e)});
-                        };
-                    }
-                } else if (r.which == .rtf_open and path.len != 0) {
-                    const a = std.heap.page_allocator;
-                    const io = std.Io.Threaded.global_single_threaded.io();
-                    if (std.Io.Dir.cwd().readFileAlloc(io, path, a, std.Io.Limit.limited(64 * 1024 * 1024))) |bytes| {
-                        defer a.free(bytes);
-                        if (!zw.ui.adapter.rich_edit_text.setRtfText(bytes)) {
-                            zw.log.err("gallery: load RTF content failed\n", .{});
-                        }
-                    } else |e| {
-                        zw.log.err("gallery: read RTF file failed: {s}\n", .{@errorName(e)});
-                    }
-                } else if (r.which == .thumb and path.len != 0) {
-                    platform_support.requestThumbnail(path, s.sp_thumb_mode, s.sp_thumb_size) catch |e| {
-                        zw.log.err("gallery: thumbnail generation failed: {s}\n", .{@errorName(e)});
-                    };
-                }
             },
             else => {},
         }
 
         page_sinks.deliver("clipboard", msg);
+        page_sinks.deliver("storage-pickers", msg);
+        page_sinks.deliver("rich-edit-box", msg);
         model.update(s, msg, ctx);
         s.render_tick +%= 1;
     }

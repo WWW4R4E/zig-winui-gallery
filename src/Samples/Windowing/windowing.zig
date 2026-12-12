@@ -5,6 +5,7 @@ const zw = @import("zig_winui_reactor");
 const ce = @import("../../control_example.zig");
 const model = @import("../../model.zig");
 const View = model.View;
+const GridLength = model.GridLength;
 pub const Props = @import("../../page_components.zig").Props;
 const sample_def = @import("../../sample_def.zig");
 const wsp = @import("../../windowing_support.zig");
@@ -50,7 +51,7 @@ pub fn update(st: *State, m: Msg, _: *anyopaque) void {
         .win_min_height_changed => |v| st.win_min_height = v,
         .win_max_width_changed => |v| st.win_max_width = v,
         .win_max_height_changed => |v| st.win_max_height = v,
-        .win_create => wsp.open(.plain, .{ .body = "New child window!" }),
+        .win_create => wsp.open(.plain, .{ .body = "New child window!", .extended = true }),
         .win_create_sized => {
             const w = st.win_width;
             const h = st.win_height;
@@ -59,9 +60,12 @@ pub fn update(st: *State, m: Msg, _: *anyopaque) void {
             const maxw = st.win_max_width;
             const maxh = st.win_max_height;
             if (minw > w or w > maxw or minh > h or h > maxh) return;
+            const body = std.fmt.allocPrint(std.heap.page_allocator,
+                "Initial client area: {d} by {d} DIPs. Width is constrained to {d} to {d} DIPs and height to {d} to {d} DIPs. Try resizing this window.",
+                .{ w, h, minw, maxw, minh, maxh }) catch "Initial client area";
             wsp.open(.sized, .{
-                .title = "Window client size and constraints",
-                .body = "Resize this window to explore its client-area constraints.",
+                .title = "Window client size and constraints (experimental)",
+                .body = body,
                 .width = @intFromFloat(w),
                 .height = @intFromFloat(h),
                 .min_w = @intFromFloat(minw),
@@ -78,17 +82,17 @@ pub fn should_update(a: Props, b: Props) bool {
     return a.tick != b.tick;
 }
 
-fn numRow(ctx: anytype, key: []const u8, header: []const u8, value: f64, comptime make: *const fn (f64) Msg) View {
-    return ctx.vstack(2, &.{
-        ctx.text(ctx.fmt("{s}: {d:.0}", .{ header, value })).styled(model.secondary_style),
-        ctx.sliderPayload(ctx.valueChanged(key, make)).styled(.{
-            .minimum = 1,
-            .maximum = 10000,
-            .value = value,
-            .width = 260,
-            .h_align = .left,
-        }),
-    });
+fn numBox(ctx: anytype, key: []const u8, header: []const u8, value: f64, comptime make: *const fn (f64) Msg) View {
+    return ctx.numberBox(.{
+        .header = header,
+        .value = value,
+        .minimum = 1,
+        .maximum = 10000,
+        .small_change = 10,
+        .spin_button_placement = .compact,
+        .validation_mode = .invalid_input_overwritten,
+        .on_value_changed = ctx.valueChanged(key, make),
+    }).styled(.{ .h_align = .stretch });
 }
 
 fn winWidthMsg(v: f64) Msg {
@@ -115,54 +119,68 @@ pub fn view(st: *const State, p: Props, ctx: *zw.ui.component.ViewCtx(Msg)) View
     const s = p.g;
     var cards = std.ArrayListUnmanaged(View).empty;
 
+    cards.append(a, ctx.text("Create top-level XAML windows and configure their client-area size. Each example opens a separate window.").styled(.{
+        .foreground = .{ .theme = model.Theme.primary_text },
+        .font_size = 14,
+        .text_wrapping = .wrap,
+        .h_align = .left,
+        .margin = .{ 0, 0, 8, 0 },
+    })) catch {};
+
     const create_example = ctx.vstack(12, &.{
-        ctx.text("This example creates a top-level XAML window with a 500 by 500 physical-pixel client area.").styled(model.body_style),
+        ctx.text("This stable example uses AppWindow.ResizeClient to request a 500 by 500 physical-pixel client area.").styled(model.body_style),
         ctx.button("Create new Window", .win_create),
     });
     cards.append(a, ce.renderAs(Msg, ctx, .{
         .header = sample_def.section(source_create, "header"),
-        .description = "Opens a separate top-level window; each example opens its own window.",
         .example = create_example,
         .source = sample_def.section(source_create, "c#"),
         .source_open = s.source_open,
     }, wrap)) catch {};
 
-    var sizing_children = std.ArrayListUnmanaged(View).empty;
-    sizing_children.append(a, ctx.text("Configure the initial, minimum, and maximum client-area dimensions. The initial size must be within the min/max limits.").styled(model.body_style)) catch {};
-    var sizing_error: ?[]const u8 = null;
-    if (st.win_min_width > st.win_width or st.win_width > st.win_max_width or
-        st.win_min_height > st.win_height or st.win_height > st.win_max_height)
-    {
-        sizing_error = "Width and Height must be within their minimum and maximum limits.";
-    }
-    if (sizing_error) |err| {
-        sizing_children.append(a, ctx.infoBarWithSeverity("Check the window dimensions", err, .@"error")) catch {};
-    }
-    sizing_children.append(a, ctx.button("Open configured window", .win_create_sized)) catch {};
-    const sizing_example = ctx.vstack(12, sizing_children.items);
+    const invalid = st.win_min_width > st.win_width or st.win_width > st.win_max_width or
+        st.win_min_height > st.win_height or st.win_height > st.win_max_height;
+    const sizing_example = ctx.vstack(12, &.{
+        ctx.text("Configure the initial, minimum, and maximum client-area dimensions in device-independent pixels (DIPs). The initial size must be within the minimum and maximum limits.").styled(model.body_style),
+        ctx.infoBarWith("Check the window dimensions", if (invalid) "Width and Height must be within their minimum and maximum limits." else "", .{
+            .severity = .@"error",
+            .is_open = invalid,
+            .is_closable = true,
+        }),
+        ctx.button("Open configured window", .win_create_sized),
+    });
 
-    const options = ctx.vstack(8, &.{
-        numRow(ctx, "win-w", "Width", st.win_width, winWidthMsg),
-        numRow(ctx, "win-h", "Height", st.win_height, winHeightMsg),
-        numRow(ctx, "win-minw", "MinWidth", st.win_min_width, winMinWidthMsg),
-        numRow(ctx, "win-minh", "MinHeight", st.win_min_height, winMinHeightMsg),
-        numRow(ctx, "win-maxw", "MaxWidth", st.win_max_width, winMaxWidthMsg),
-        numRow(ctx, "win-maxh", "MaxHeight", st.win_max_height, winMaxHeightMsg),
+    const rows = [_]GridLength{
+        .{ .auto = {} }, .{ .auto = {} }, .{ .auto = {} },
+    };
+    const cols = [_]GridLength{ .{ .star = 1 }, .{ .star = 1 } };
+    var options = ctx.grid(&rows, &cols, &.{
+        numBox(ctx, "win-w", "Width", st.win_width, winWidthMsg).at(0, 0),
+        numBox(ctx, "win-h", "Height", st.win_height, winHeightMsg).at(0, 1),
+        numBox(ctx, "win-minw", "MinWidth", st.win_min_width, winMinWidthMsg).at(1, 0),
+        numBox(ctx, "win-minh", "MinHeight", st.win_min_height, winMinHeightMsg).at(1, 1),
+        numBox(ctx, "win-maxw", "MaxWidth", st.win_max_width, winMaxWidthMsg).at(2, 0),
+        numBox(ctx, "win-maxh", "MaxHeight", st.win_max_height, winMaxHeightMsg).at(2, 1),
     });
-    const output = ctx.vstack(6, &.{
-        ctx.text(ctx.fmt("Initial: {d:.0} x {d:.0} DIPs", .{ st.win_width, st.win_height })).styled(model.body_style),
-        ctx.text(ctx.fmt("Min: {d:.0} x {d:.0}   Max: {d:.0} x {d:.0}", .{ st.win_min_width, st.win_min_height, st.win_max_width, st.win_max_height })).styled(model.secondary_style),
-    });
+    options.grid.row_spacing = 12;
+    options.grid.column_spacing = 12;
+
     cards.append(a, ce.renderAs(Msg, ctx, .{
         .header = sample_def.section(source_sizing, "header"),
-        .description = "EXPERIMENTAL — configure initial/min/max client-area dimensions in DIPs.",
         .example = sizing_example,
-        .output = output,
         .options = options,
+        .substitutions = &.{
+            .{ .key = "Width", .value = ctx.fmt("{d}", .{@as(i64, @intFromFloat(st.win_width))}) },
+            .{ .key = "Height", .value = ctx.fmt("{d}", .{@as(i64, @intFromFloat(st.win_height))}) },
+            .{ .key = "MinWidth", .value = ctx.fmt("{d}", .{@as(i64, @intFromFloat(st.win_min_width))}) },
+            .{ .key = "MinHeight", .value = ctx.fmt("{d}", .{@as(i64, @intFromFloat(st.win_min_height))}) },
+            .{ .key = "MaxWidth", .value = ctx.fmt("{d}", .{@as(i64, @intFromFloat(st.win_max_width))}) },
+            .{ .key = "MaxHeight", .value = ctx.fmt("{d}", .{@as(i64, @intFromFloat(st.win_max_height))}) },
+        },
         .is_experimental = true,
         .source = sample_def.section(source_sizing, "xaml"),
         .source_open = s.source_open,
     }, wrap)) catch {};
 
-    return model.pageAs(Msg, ctx, s, "Window", "", cards.items, wrap);
+    return model.pageAs(Msg, ctx, s, "Window", "Create top-level XAML windows and configure their client-area size.", cards.items, wrap);
 }

@@ -284,6 +284,7 @@ pub fn setTextSelectionEnabled(richtextblock: *anyopaque, enabled: bool) bool {
 
 pub const ParagraphSpec = struct {
     runs: []const RunSpec,
+    margin: ?[4]f32 = null,
 };
 
 fn appendParagraph(blocks: *abi.ComPtr(IVector_Vtbl), spec: ParagraphSpec) void {
@@ -291,6 +292,22 @@ fn appendParagraph(blocks: *abi.ComPtr(IVector_Vtbl), spec: ParagraphSpec) void 
         log.err("rich-inline: activate Paragraph failed: {s}\n", .{@errorName(e)});
         return;
     };
+    if (spec.margin) |m| {
+        if (queryInterface(para.ptr, &gen.IID_IBlock, gen.IBlock_Vtbl)) |block_unwrapped| {
+            var block = block_unwrapped;
+            defer block.deinit();
+            abi.check(block.vtbl.put_Margin(block.ptr, gen.Thickness{
+                .Left = m[0],
+                .Top = m[1],
+                .Right = m[2],
+                .Bottom = m[3],
+            })) catch |e| {
+                log.err("rich-inline: put_Margin failed: {s}\n", .{@errorName(e)});
+            };
+        } else |e| {
+            log.err("rich-inline: Paragraph QI IBlock failed: {s}\n", .{@errorName(e)});
+        }
+    }
     var inlines_raw: ?*anyopaque = null;
     abi.check(para.vtbl.get_Inlines(para.ptr, &inlines_raw)) catch |e| {
         log.err("rich-inline: Paragraph.get_Inlines failed: {s}\n", .{@errorName(e)});

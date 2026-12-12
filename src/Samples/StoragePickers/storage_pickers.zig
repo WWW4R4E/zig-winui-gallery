@@ -5,6 +5,7 @@ const RefSlot = zw.ui.ir.RefSlot;
 
 const ce = @import("../../control_example.zig");
 const model = @import("../../model.zig");
+const page_sinks = @import("../../page_sinks.zig");
 const View = model.View;
 const Style = model.Style;
 const Theme = model.Theme;
@@ -85,6 +86,7 @@ const thumb_modes = [_][]const u8{
 
 pub const State = struct {
     send: *const fn (model.Msg) void,
+    g: *const model.State,
 
     sp_commit_folder: model.read.Text = model.read.Text.fromSlice("Pick Folder"),
     sp_commit_multi: model.read.Text = model.read.Text.fromSlice("Pick Files"),
@@ -93,6 +95,7 @@ pub const State = struct {
     sp_content: model.read.Text = model.read.Text.fromSlice("Hello, WinUI!"),
     sp_default_ext: i32 = 0,
     sp_file_name: model.read.Text = model.read.Text.fromSlice("NewDocument"),
+    sp_folder_path: model.read.Text = .{},
     sp_file_type_multi: i32 = 0,
     sp_file_type_single: i32 = 0,
     sp_json_checked: bool = false,
@@ -107,6 +110,13 @@ pub const State = struct {
     sp_view_multi: i32 = 0,
     sp_view_single: i32 = 0,
     sp_xml_checked: bool = false,
+    sp_single_result: []const u8 = "No file picked",
+    sp_multi_result: []const u8 = "No files picked",
+    sp_save_result: []const u8 = "No file saved",
+    sp_folder_result: []const u8 = "No folder picked",
+    sp_thumb_result: []const u8 = "No file picked",
+    sp_thumb_returned: []const u8 = "0 x 0",
+    sp_thumb_file: []const u8 = "",
 };
 
 pub const Msg = union(enum) {
@@ -138,6 +148,10 @@ pub const Msg = union(enum) {
     sp_pick_folder,
     sp_pick_thumb,
     sp_select_folder,
+    sp_picked: struct { which: model.PickTarget, path: ?[]const u8 },
+    sp_multi_picked: []const u8,
+    sp_thumb_size_result: zw.ui.clipboard.BitmapSize,
+    incoming: model.Msg,
     root: model.Msg,
 };
 
@@ -145,101 +159,151 @@ fn wrap(m: model.Msg) Msg {
     return .{ .root = m };
 }
 
+fn sinkPush(raw: *anyopaque, rm: model.Msg) void {
+    const sender: *zw.ui.component.Sender(Msg) = @ptrCast(@alignCast(raw));
+    sender.push(sender.host, .{ .incoming = rm });
+}
+
+pub fn unmount(_: *State, user: *anyopaque) void {
+    const inst: *zw.ui.component.InstanceFor(@This()) = @ptrCast(@alignCast(user));
+    page_sinks.unregister("storage-pickers", &inst.vctx.sender);
+}
+
 pub fn create(p: Props, _: *anyopaque) !State {
-    return .{ .send = p.send };
+    return .{ .send = p.send, .g = p.g };
+}
+
+fn pickerState(st: *const State) model.State {
+    var out = st.g.*;
+    out.sp_location_single = st.sp_location_single;
+    out.sp_view_single = st.sp_view_single;
+    out.sp_commit_single = st.sp_commit_single;
+    out.sp_file_type_single = st.sp_file_type_single;
+    out.sp_location_multi = st.sp_location_multi;
+    out.sp_view_multi = st.sp_view_multi;
+    out.sp_commit_multi = st.sp_commit_multi;
+    out.sp_file_type_multi = st.sp_file_type_multi;
+    out.sp_txt_checked = st.sp_txt_checked;
+    out.sp_json_checked = st.sp_json_checked;
+    out.sp_xml_checked = st.sp_xml_checked;
+    out.sp_folder_path = st.sp_folder_path;
+    out.sp_file_name = st.sp_file_name;
+    out.sp_default_ext = st.sp_default_ext;
+    out.sp_commit_save = st.sp_commit_save;
+    out.sp_location_save = st.sp_location_save;
+    out.sp_location_folder = st.sp_location_folder;
+    out.sp_view_folder = st.sp_view_folder;
+    out.sp_commit_folder = st.sp_commit_folder;
+    return out;
+}
+
+fn mirrorRoot(st: *State, rm: model.Msg) void {
+    switch (rm) {
+        .sp_picked => |r| {
+            const owned = r.path;
+            const path = owned orelse "";
+            const fmt = std.fmt.allocPrint;
+            const a = std.heap.page_allocator;
+            switch (r.which) {
+                .single => st.sp_single_result = if (owned != null) fmt(a, "Picked: {s}", .{path}) catch "Picked" else "No file selected.",
+                .multi => st.sp_multi_result = if (owned != null) fmt(a, "- Picked: {s}\n", .{path}) catch "Picked" else "No files selected.",
+                .save => {
+                    st.sp_save_result = if (owned != null) fmt(a, "File saved to: {s}", .{path}) catch "Saved" else "File save canceled.";
+                    if (owned != null and path.len != 0) {
+                        zw.ui.storage_pickers.writeTextFile(path, st.sp_content.slice()) catch |e| {
+                            zw.log.err("gallery: save file content failed: {s}\n", .{@errorName(e)});
+                        };
+                    }
+                },
+                .folder => st.sp_folder_result = if (owned != null) fmt(a, "Picked: {s}", .{path}) catch "Picked" else "No folder selected.",
+                .thumb => {
+                    st.sp_thumb_result = if (owned != null) blk: {
+                        st.sp_thumb_file = a.dupe(u8, std.fs.path.basename(path)) catch path;
+                        break :blk fmt(a, "File: {s}\nMode: ThumbnailMode.PicturesView\nRequested size: {d}\nReturned size: {s}", .{ st.sp_thumb_file, @as(u32, @intFromFloat(st.sp_thumb_size)), st.sp_thumb_returned }) catch "Picked";
+                    } else "No file selected.";
+                    if (owned != null and path.len != 0) {
+                        platform_support.requestThumbnail(path, st.sp_thumb_mode, st.sp_thumb_size) catch |e| {
+                            zw.log.err("gallery: thumbnail generation failed: {s}\n", .{@errorName(e)});
+                        };
+                    }
+                },
+                .suggested_folder => st.sp_folder_path = model.read.Text.fromSlice(if (owned != null) path else ""),
+                else => {},
+            }
+        },
+        .sp_multi_picked => |text| st.sp_multi_result = text,
+        .sp_thumb_size_result => |size| {
+            st.sp_thumb_returned = std.fmt.allocPrint(std.heap.page_allocator, "{d} x {d}", .{ size.width, size.height }) catch "0 x 0";
+            if (st.sp_thumb_file.len != 0) {
+                st.sp_thumb_result = std.fmt.allocPrint(std.heap.page_allocator, "File: {s}\nMode: ThumbnailMode.PicturesView\nRequested size: {d}\nReturned size: {s}", .{ st.sp_thumb_file, @as(u32, @intFromFloat(st.sp_thumb_size)), st.sp_thumb_returned }) catch st.sp_thumb_result;
+            }
+        },
+        else => {},
+    }
 }
 
 pub fn update(st: *State, m: Msg, _: *anyopaque) void {
     switch (m) {
-        .sp_content_changed => |t| {
-            st.sp_content = t;
-            st.send(.{ .sp_content_changed = t });
+        .sp_content_changed => |t| st.sp_content = t,
+        .sp_commit_single_changed => |t| st.sp_commit_single = t,
+        .sp_commit_multi_changed => |t| st.sp_commit_multi = t,
+        .sp_commit_save_changed => |t| st.sp_commit_save = t,
+        .sp_commit_folder_changed => |t| st.sp_commit_folder = t,
+        .sp_file_name_changed => |t| st.sp_file_name = t,
+        .sp_folder_path_changed => |t| st.sp_folder_path = t,
+        .sp_file_type_single => |v| st.sp_file_type_single = v,
+        .sp_file_type_multi => |v| st.sp_file_type_multi = v,
+        .sp_location_single => |v| st.sp_location_single = v,
+        .sp_location_multi => |v| st.sp_location_multi = v,
+        .sp_location_save => |v| st.sp_location_save = v,
+        .sp_location_folder => |v| st.sp_location_folder = v,
+        .sp_view_single => |v| st.sp_view_single = v,
+        .sp_view_multi => |v| st.sp_view_multi = v,
+        .sp_view_folder => |v| st.sp_view_folder = v,
+        .sp_default_ext => |v| st.sp_default_ext = v,
+        .sp_thumb_mode => |v| st.sp_thumb_mode = v,
+        .sp_thumb_size => |v| st.sp_thumb_size = v,
+        .sp_txt_checked => |v| st.sp_txt_checked = v,
+        .sp_json_checked => |v| st.sp_json_checked = v,
+        .sp_xml_checked => |v| st.sp_xml_checked = v,
+        .sp_pick_single => {
+            const ps = pickerState(st);
+            platform_support.pickSingleFile(&ps) catch |e| {
+                zw.log.err("gallery: pick single file failed: {s}\n", .{@errorName(e)});
+            };
         },
-        .sp_commit_single_changed => |t| {
-            st.sp_commit_single = t;
-            st.send(.{ .sp_commit_single_changed = t });
+        .sp_pick_multi => {
+            const ps = pickerState(st);
+            platform_support.pickMultiFile(&ps) catch |e| {
+                zw.log.err("gallery: pick multi file failed: {s}\n", .{@errorName(e)});
+            };
         },
-        .sp_commit_multi_changed => |t| {
-            st.sp_commit_multi = t;
-            st.send(.{ .sp_commit_multi_changed = t });
+        .sp_save_file => {
+            const ps = pickerState(st);
+            platform_support.saveFile(&ps) catch |e| {
+                zw.log.err("gallery: save file failed: {s}\n", .{@errorName(e)});
+            };
         },
-        .sp_commit_save_changed => |t| {
-            st.sp_commit_save = t;
-            st.send(.{ .sp_commit_save_changed = t });
+        .sp_pick_folder => {
+            const ps = pickerState(st);
+            platform_support.pickFolder(&ps) catch |e| {
+                zw.log.err("gallery: pick folder failed: {s}\n", .{@errorName(e)});
+            };
         },
-        .sp_commit_folder_changed => |t| {
-            st.sp_commit_folder = t;
-            st.send(.{ .sp_commit_folder_changed = t });
+        .sp_pick_thumb => platform_support.pickThumb() catch |e| {
+            zw.log.err("gallery: pick thumb failed: {s}\n", .{@errorName(e)});
         },
-        .sp_file_name_changed => |t| {
-            st.sp_file_name = t;
-            st.send(.{ .sp_file_name_changed = t });
+        .sp_select_folder => platform_support.selectSuggestedFolder() catch |e| {
+            zw.log.err("gallery: select folder failed: {s}\n", .{@errorName(e)});
         },
-        .sp_folder_path_changed => |t| st.send(.{ .sp_folder_path_changed = t }),
-        .sp_file_type_single => |v| {
-            st.sp_file_type_single = v;
-            st.send(.{ .sp_file_type_single = v });
+        .sp_picked => |r| mirrorRoot(st, .{ .sp_picked = .{ .which = r.which, .path = r.path } }),
+        .sp_multi_picked => |path| mirrorRoot(st, .{ .sp_multi_picked = path }),
+        .sp_thumb_size_result => |size| mirrorRoot(st, .{ .sp_thumb_size_result = size }),
+        .incoming => |rm| mirrorRoot(st, rm),
+        .root => |rm| {
+            mirrorRoot(st, rm);
+            st.send(rm);
         },
-        .sp_file_type_multi => |v| {
-            st.sp_file_type_multi = v;
-            st.send(.{ .sp_file_type_multi = v });
-        },
-        .sp_location_single => |v| {
-            st.sp_location_single = v;
-            st.send(.{ .sp_location_single = v });
-        },
-        .sp_location_multi => |v| {
-            st.sp_location_multi = v;
-            st.send(.{ .sp_location_multi = v });
-        },
-        .sp_location_save => |v| {
-            st.sp_location_save = v;
-            st.send(.{ .sp_location_save = v });
-        },
-        .sp_location_folder => |v| {
-            st.sp_location_folder = v;
-            st.send(.{ .sp_location_folder = v });
-        },
-        .sp_view_single => |v| {
-            st.sp_view_single = v;
-            st.send(.{ .sp_view_single = v });
-        },
-        .sp_view_multi => |v| {
-            st.sp_view_multi = v;
-            st.send(.{ .sp_view_multi = v });
-        },
-        .sp_view_folder => |v| {
-            st.sp_view_folder = v;
-            st.send(.{ .sp_view_folder = v });
-        },
-        .sp_default_ext => |v| {
-            st.sp_default_ext = v;
-            st.send(.{ .sp_default_ext = v });
-        },
-        .sp_thumb_mode => |v| {
-            st.sp_thumb_mode = v;
-            st.send(.{ .sp_thumb_mode = v });
-        },
-        .sp_thumb_size => |v| st.send(.{ .sp_thumb_size = v }),
-        .sp_txt_checked => |v| {
-            st.sp_txt_checked = v;
-            st.send(.{ .sp_txt_checked = v });
-        },
-        .sp_json_checked => |v| {
-            st.sp_json_checked = v;
-            st.send(.{ .sp_json_checked = v });
-        },
-        .sp_xml_checked => |v| {
-            st.sp_xml_checked = v;
-            st.send(.{ .sp_xml_checked = v });
-        },
-        .sp_pick_single => st.send(.sp_pick_single),
-        .sp_pick_multi => st.send(.sp_pick_multi),
-        .sp_save_file => st.send(.sp_save_file),
-        .sp_pick_folder => st.send(.sp_pick_folder),
-        .sp_pick_thumb => st.send(.sp_pick_thumb),
-        .sp_select_folder => st.send(.sp_select_folder),
-        .root => |rm| st.send(rm),
     }
 }
 
@@ -330,6 +394,8 @@ pub fn view(st: *const State, p: Props, ctx: *zw.ui.component.ViewCtx(Msg)) View
 
     const s = p.g;
 
+    page_sinks.register("storage-pickers", &ctx.sender, sinkPush);
+
     const info_bar = ctx.infoBarWith("", "", .{
         .is_closable = false,
         .content = introBlock(Msg, ctx),
@@ -339,7 +405,7 @@ pub fn view(st: *const State, p: Props, ctx: *zw.ui.component.ViewCtx(Msg)) View
 
     const single_example = ctx.vstack(8, &.{
         ctx.button("Pick a single file", .sp_pick_single),
-        ctx.text(s.sp_single_result).styled(label_style),
+        ctx.text(st.sp_single_result).styled(label_style),
     }).styled(.{ .h_align = .left });
     const single_options = ctx.vstack(8, &.{
         comboBoxWithHeader(Msg, makeFileTypeSingle, ctx, "File type", &file_types, st.sp_file_type_single),
@@ -350,7 +416,7 @@ pub fn view(st: *const State, p: Props, ctx: *zw.ui.component.ViewCtx(Msg)) View
 
     const multi_example = ctx.vstack(8, &.{
         ctx.button("Pick multiple files", .sp_pick_multi),
-        ctx.text(s.sp_multi_result).styled(label_style),
+        ctx.text(st.sp_multi_result).styled(label_style),
     }).styled(.{ .h_align = .left });
     const multi_options = ctx.vstack(8, &.{
         comboBoxWithHeader(Msg, makeFileTypeMulti, ctx, "File type", &file_types, st.sp_file_type_multi),
@@ -372,10 +438,10 @@ pub fn view(st: *const State, p: Props, ctx: *zw.ui.component.ViewCtx(Msg)) View
             .h_align = .left,
         }),
         ctx.button("Save a file", .sp_save_file),
-        ctx.text(s.sp_save_result).styled(label_style),
+        ctx.text(st.sp_save_result).styled(label_style),
     }).styled(.{ .h_align = .left });
     const folder_pick_row = ctx.hstack(8, &.{
-        ctx.textBoxPayload(s.sp_folder_path.slice(), ctx.textChanged("sp-folder", makeFolderPath)).styled(folder_box_style),
+        ctx.textBoxPayload(st.sp_folder_path.slice(), ctx.textChanged("sp-folder", makeFolderPath)).styled(folder_box_style),
         ctx.buttonWith(ctx.fontIcon(.{ .glyph = "\u{F89A}", .font_size = 16 }), .sp_select_folder).styled(.{
             .width = 32,
             .height = 32,
@@ -403,7 +469,7 @@ pub fn view(st: *const State, p: Props, ctx: *zw.ui.component.ViewCtx(Msg)) View
 
     const folder_example = ctx.vstack(8, &.{
         ctx.button("Pick a folder", .sp_pick_folder),
-        ctx.text(s.sp_folder_result).styled(label_style),
+        ctx.text(st.sp_folder_result).styled(label_style),
     }).styled(.{ .h_align = .left });
     const folder_options = ctx.vstack(8, &.{
         textBoxWithHeader(Msg, makeCommitFolder, ctx, "Commit button text", st.sp_commit_folder.slice(), "Select Folder"),
@@ -417,7 +483,7 @@ pub fn view(st: *const State, p: Props, ctx: *zw.ui.component.ViewCtx(Msg)) View
     const thumb_example = ctx.hstack(8, &.{
         ctx.vstack(8, &.{
             ctx.button("Pick a file", .sp_pick_thumb),
-            ctx.text(s.sp_thumb_result).styled(.{ .text_wrapping = .wrap }),
+            ctx.text(st.sp_thumb_result).styled(.{ .text_wrapping = .wrap }),
         }),
         ctx.border(ctx.ref(ctx.image(ctx.fmt("{s}SampleMedia/rainier.jpg", .{s.assets_base})).styled(.{
             .image_stretch = .uniform,

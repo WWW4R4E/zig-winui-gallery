@@ -687,7 +687,9 @@ pub fn view(st: *const State, p: Props, ctx: *zw.ui.component.ViewCtx(Msg)) View
                 else => .left,
             },
         }),
-        ctx.text(ctx.fmt("Realized elements: {d} of 500", .{st.ir_realized_count})).styled(model.body_style),
+        ctx.text(ctx.fmt("Realized elements: {d} of 500", .{st.ir_realized_count}))
+            .styled(model.body_style)
+            .styled(.{ .live_setting = .polite }),
     });
     const flow_options = ctx.vstack(12, &.{
         ctx.radioButtons(.{

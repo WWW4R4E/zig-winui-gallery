@@ -19,6 +19,10 @@ pub const State = struct {
     iv2_min_col: f64 = 5,
     iv2_min_row: f64 = 5,
     iv2_max_rows: f64 = 3,
+    iv3_selection_count: u32 = 0,
+    iv3_invoked_index: i32 = -1,
+    iv3_selection_mode: i32 = 2,
+    iv3_invoked_enabled: bool = false,
 };
 
 pub const Msg = union(enum) {
@@ -31,6 +35,10 @@ pub const Msg = union(enum) {
     iv2_min_row: f64,
     iv2_max_rows: f64,
     iv2_nb_invalid,
+    iv3_selection_changed: u32,
+    iv3_item_invoked: i32,
+    iv3_selection_mode: i32,
+    iv3_invoked_enabled: bool,
     root: model.Msg,
 };
 
@@ -53,6 +61,13 @@ pub fn update(st: *State, m: Msg, _: *anyopaque) void {
         .iv2_min_row => |v| st.iv2_min_row = v,
         .iv2_max_rows => |v| st.iv2_max_rows = v,
         .iv2_nb_invalid => {},
+        .iv3_selection_changed => |v| st.iv3_selection_count = v,
+        .iv3_item_invoked => |v| st.iv3_invoked_index = v,
+        .iv3_selection_mode => |v| st.iv3_selection_mode = v,
+        .iv3_invoked_enabled => |v| {
+            st.iv3_invoked_enabled = v;
+            st.iv3_invoked_index = -1;
+        },
         .root => |rm| st.send(rm),
     }
 }
@@ -94,6 +109,18 @@ fn ivLayoutChanged(_: model.PayloadSink, sender: ?*anyopaque) Msg {
 }
 fn iv2LineHeightChanged(_: model.PayloadSink, sender: ?*anyopaque) Msg {
     return .{ .iv2_line_height = read.radioButtonsSelectedIndexOf(sender) orelse 1 };
+}
+fn iv3SelectionChanged(_: model.PayloadSink, sender: ?*anyopaque) Msg {
+    return .{ .iv3_selection_changed = read.itemsViewSelectedItemsCountOf(sender) orelse 0 };
+}
+fn iv3ItemInvoked(_: model.PayloadSink, sender: ?*anyopaque) Msg {
+    return .{ .iv3_item_invoked = read.itemsViewCurrentIndexOf(sender) orelse -1 };
+}
+fn iv3SelectionModeChanged(_: model.PayloadSink, sender: ?*anyopaque) Msg {
+    return .{ .iv3_selection_mode = read.indexOf(sender) };
+}
+fn iv3InvokedEnabledChanged(_: model.PayloadSink, sender: ?*anyopaque) Msg {
+    return .{ .iv3_invoked_enabled = read.isCheckedOf(sender) orelse false };
 }
 fn nbValue(sender: ?*anyopaque, min: f64, max: f64) ?f64 {
     const v = read.numberBoxValueOf(sender);
@@ -349,6 +376,12 @@ pub fn view(st: *const State, p: Props, ctx: *zw.ui.component.ViewCtx(Msg)) View
         active_options,
     }).styled(.{ .min_width = 300 });
 
+    const invocation_output = if (st.iv3_invoked_index >= 0 and st.iv3_invoked_index < items.len)
+        std.fmt.allocPrint(a, "You invoked {s}.", .{items[@intCast(st.iv3_invoked_index)]}) catch ""
+    else
+        "";
+    const selection_output = std.fmt.allocPrint(a, "You have selected {d} item(s).", .{st.iv3_selection_count}) catch "";
+
     const selection_example = ctx.vstack(0, &.{
         ctx.text("You can enable four different selection modes on the right."),
         ctx.text("None disables selection all together."),
@@ -358,18 +391,35 @@ pub fn view(st: *const State, p: Props, ctx: *zw.ui.component.ViewCtx(Msg)) View
             .styled(.{ .margin = .{ 0, 0, 0, 15 } }),
         ctx.itemsView(.{
             .items = &items,
-            .selection_mode = .multiple,
-            .is_item_invoked_enabled = true,
+            .selection_mode = @as(zw.ui.generated_controls.ItemsViewSelectionMode, @enumFromInt(st.iv3_selection_mode)),
+            .is_item_invoked_enabled = st.iv3_invoked_enabled,
             .layout = "uniform_grid:5:0:5:3",
             .item_template = .{ .ctx = &ctx_uniform, .build = uniformGridCell },
+            .on_change = ctx.payload("iv3-selection", iv3SelectionChanged),
+            .on_item_invoked = ctx.payload("iv3-invoked", iv3ItemInvoked),
         }).styled(.{ .height = 400, .h_align = .stretch, .max_width = 500 }),
+        ctx.text(invocation_output),
+        ctx.text(selection_output),
+    });
+
+    var invoke_check = ctx.checkBox("", null, null);
+    invoke_check.check_box.on_checked = ctx.payload("iv3-enabled", iv3InvokedEnabledChanged);
+    invoke_check.check_box.on_unchecked = ctx.payload("iv3-disabled", iv3InvokedEnabledChanged);
+    invoke_check = invoke_check.styled(.{
+        .is_checked = if (st.iv3_invoked_enabled) .checked else .unchecked,
+        .automation_name = "is item invocation enabled?",
     });
 
     const selection_options = ctx.vstack(0, &.{
         ctx.text("SelectionMode"),
-        ctx.comboBoxWith(&.{ "None", "Single", "Multiple", "Extended" }, null, .{}),
+        ctx.comboBoxWithPayload(&.{ "None", "Single", "Multiple", "Extended" }, .{
+            .action = ctx.payload("iv3-mode", iv3SelectionModeChanged),
+        }, .{}).styled(.{
+            .selected_index = st.iv3_selection_mode,
+            .automation_name = "selection mode",
+        }),
         ctx.text("IsItemInvokedEnabled"),
-        ctx.checkBox("", null, null).styled(.{ .automation_name = "is item invocation enabled?" }),
+        invoke_check,
     }).styled(.{ .min_width = 200 });
 
     const cards = a.alloc(View, 3) catch return model.pageAs(Msg, ctx, s, "", "", &.{}, wrap);
@@ -389,7 +439,6 @@ pub fn view(st: *const State, p: Props, ctx: *zw.ui.component.ViewCtx(Msg)) View
     cards[2] = ce.renderAs(Msg, ctx, .{
         .header = sample_def.section(source_selection, "header"),
         .example = selection_example,
-        .output = ctx.vstack(0, &.{ ctx.text(""), ctx.text("") }),
         .options = selection_options,
         .source = sample_def.section(source_selection, "xaml"),
         .source_open = s.source_open,

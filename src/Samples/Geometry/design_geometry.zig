@@ -16,14 +16,20 @@ const rich_inline = @import("../../rich_inline.zig");
 
 pub const State = struct {
     send: *const fn (model.Msg) void,
+    tip_open: u8 = 0,
 };
 
 pub const Msg = union(enum) {
     root: model.Msg,
+    tip_open: u8,
 };
 
 fn wrap(m: model.Msg) Msg {
     return .{ .root = m };
+}
+
+fn openTip(idx: u8) Msg {
+    return .{ .tip_open = idx };
 }
 
 pub fn create(p: Props, _: *anyopaque) !State {
@@ -33,6 +39,7 @@ pub fn create(p: Props, _: *anyopaque) !State {
 pub fn update(st: *State, m: Msg, _: *anyopaque) void {
     switch (m) {
         .root => |rm| st.send(rm),
+        .tip_open => |idx| st.tip_open = idx,
     }
 }
 
@@ -96,7 +103,7 @@ fn iconButton(ctx: anytype, glyph: []const u8, name: []const u8, tip: []const u8
     if (slot.value == null) slot.value = ctx.elementRef();
     return ctx.ref(ctx.buttonWith(
         ctx.fontIcon(.{ .glyph = glyph, .font_size = 16 }),
-        wrap(.{ .tip_open = idx }),
+        openTip(idx),
     ).styled(.{
         .width = 32,
         .height = 32,
@@ -134,7 +141,7 @@ fn scopedTip(ctx: anytype, num: u8, title: []const u8, subtitle: ?[]const u8, op
     return ctx.scopedAuto(ScopedTip, ScopedTip.build, &c);
 }
 
-fn designBoard(ctx: anytype, s: *const model.State) View {
+fn designBoard(ctx: anytype, st: *const State) View {
     const header_image = ctx.image("").styled(.{
         .image_source_ref = Theme.ref("DesignGeometryImage"),
         .height = 271,
@@ -148,9 +155,9 @@ fn designBoard(ctx: anytype, s: *const model.State) View {
     const btn2 = iconButton(ctx, "\u{E946}", "Show Geometry", "Body", "geo-tip2", 2).canvasAt(16, 148, 1);
     const btn3 = iconButton(ctx, "\u{E946}", "Show geometry", "4px", "geo-tip3", 3).canvasAt(240, 168, 1);
 
-    const tip1 = scopedTip(ctx, 1, "8px", "OverlayCornerRadius", s.tip_open == 1);
-    const tip2 = scopedTip(ctx, 2, "0px", null, s.tip_open == 2);
-    const tip3 = scopedTip(ctx, 3, "4px", "ControlCornerRadius", s.tip_open == 3);
+    const tip1 = scopedTip(ctx, 1, "8px", "OverlayCornerRadius", st.tip_open == 1);
+    const tip2 = scopedTip(ctx, 2, "0px", null, st.tip_open == 2);
+    const tip3 = scopedTip(ctx, 3, "4px", "ControlCornerRadius", st.tip_open == 3);
 
     const board = ctx.canvas(&.{ header_image, btn1, btn2, btn3, tip1, tip2, tip3 }, .{}).styled(.{
         .width = 505,
@@ -197,10 +204,9 @@ fn radiusRow(ctx: anytype, radius: f32, px: []const u8, usage: []const u8, style
 }
 
 pub fn view(st: *const State, p: Props, ctx: *zw.ui.component.ViewCtx(Msg)) View {
-    _ = st;
     const a = ctx.arena.allocator();
     const s = p.g;
-    const board = designBoard(ctx, s);
+    const board = designBoard(ctx, st);
     const rows = ctx.vstack(0, &.{
         tableHeader(ctx),
         radiusRow(ctx, 8, "8px", "Top-level containers such as app windows, flyouts, cards and dialogs.", "OverlayCornerRadius", true, true),

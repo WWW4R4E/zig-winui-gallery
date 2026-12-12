@@ -55,7 +55,12 @@ pub fn codeView(ctx: anytype, code: []const u8, key: []const u8, base_style: Sty
     const cc = ctx.useRef(CodeCtx, fx_key, .{ .code = "", .slot = slot.value.? });
     cc.value.code = code;
     cc.value.slot = slot.value.?;
-    ctx.useEffect(fx_key, @as(u64, @intCast(@intFromPtr(code.ptr))), @ptrCast(&cc.value), runHighlight, null);
+    var fp: u64 = 14695981039346656037;
+    for (code) |c| {
+        fp ^= c;
+        fp *%= 1099511628211;
+    }
+    ctx.useEffect(fx_key, fp, @ptrCast(&cc.value), runHighlight, null);
 
     return ctx.ref(ctx.text("").styled(code_style).styled(base_style), slot.value.?);
 }

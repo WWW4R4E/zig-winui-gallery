@@ -87,9 +87,11 @@ const source_template_selector = @embedFile("TreeViewTemplateSelector.txt");
 
 pub const State = struct {
     send: *const fn (model.Msg) void,
+    drag_start_count: u64 = 0,
 };
 
 pub const Msg = union(enum) {
+    item_drag_starting,
     root: model.Msg,
 };
 
@@ -103,6 +105,7 @@ pub fn create(p: Props, _: *anyopaque) !State {
 
 pub fn update(st: *State, m: Msg, _: *anyopaque) void {
     switch (m) {
+        .item_drag_starting => st.drag_start_count +%= 1,
         .root => |rm| st.send(rm),
     }
 }
@@ -111,8 +114,11 @@ pub fn should_update(a: Props, b: Props) bool {
     return a.tick != b.tick;
 }
 
+fn onItemDragStarting(_: model.PayloadSink, _: ?*anyopaque) Msg {
+    return .item_drag_starting;
+}
+
 pub fn view(st: *const State, p: Props, ctx: *zw.ui.component.ViewCtx(Msg)) View {
-    _ = st;
     const a = ctx.arena.allocator();
 
     const s = p.g;
@@ -120,9 +126,15 @@ pub fn view(st: *const State, p: Props, ctx: *zw.ui.component.ViewCtx(Msg)) View
     explorer_cell_ctx = .{ .assets_base = s.assets_base, .folder_names = &explorer_folder_names };
     const explorer_builder = zw.ui.component.typedCellBuilderFor(model.Msg, ExplorerCellCtx, &explorer_cell_ctx, explorerCell);
 
-    const tree1 = ctx.treeView(.{ .items = &nodes_windows, .selection_mode = .single, .can_drag_items = true, .can_reorder_items = true }).styled(.{
-        .height = 280,
-        .width = 360,
+    const tree1 = ctx.vstack(0, &.{
+        ctx.treeView(.{
+            .items = &nodes_windows,
+            .selection_mode = .single,
+            .can_drag_items = true,
+            .can_reorder_items = true,
+            .on_item_drag_starting = ctx.payload("tv1-drag-start", onItemDragStarting),
+        }).styled(.{ .height = 280, .width = 360 }),
+        ctx.text(ctx.fmt("Drag starting events: {d}", .{st.drag_start_count})),
     });
     const tree2 = ctx.treeView(.{ .items = &nodes_windows, .selection_mode = .multiple, .can_drag_items = false, .can_reorder_items = false }).styled(.{
         .height = 280,

@@ -93,9 +93,46 @@ const options_cell_style: Style = .{
     .border_thickness = .{ 1, 0, 0, 0 },
     .corner_radius = .{ 0, 8, 0, 0 },
     .padding = .{ 16, 16, 16, 16 },
-    .max_width = 320,
+    .max_width = 453,
     .v_align = .stretch,
 };
+
+pub const Substitution = struct {
+    key: []const u8,
+    value: []const u8,
+    enabled: bool = true,
+};
+
+fn applySubstitutions(allocator: std.mem.Allocator, code: []const u8, subs: []const Substitution) []const u8 {
+    if (subs.len == 0) return code;
+    var out = std.ArrayListUnmanaged(u8).empty;
+    var i: usize = 0;
+    var changed = false;
+    while (i < code.len) {
+        if (i + 2 < code.len and code[i] == '$' and code[i + 1] == '(') {
+            if (std.mem.indexOfScalarPos(u8, code, i + 2, ')')) |end| {
+                const key = code[i + 2 .. end];
+                var matched = false;
+                for (subs) |s| {
+                    if (std.mem.eql(u8, s.key, key)) {
+                        changed = true;
+                        matched = true;
+                        if (s.enabled) out.appendSlice(allocator, s.value) catch {};
+                        break;
+                    }
+                }
+                if (matched) {
+                    i = end + 1;
+                    continue;
+                }
+            }
+        }
+        out.append(allocator, code[i]) catch {};
+        i += 1;
+    }
+    if (!changed) return code;
+    return out.toOwnedSlice(allocator) catch code;
+}
 
 pub const Args = struct {
     header: []const u8,
@@ -105,6 +142,7 @@ pub const Args = struct {
     output: ?View = null,
     options: ?View = null,
     source: ?[]const u8 = null,
+    substitutions: []const Substitution = &.{},
     source_open: bool = false,
     horizontal_content_alignment: model.gen_enums.HorizontalAlignment = .left,
     is_experimental: bool = false,
@@ -182,7 +220,8 @@ pub fn renderAs(comptime Msg: type, ctx: anytype, args: Args, comptime wrap: fn 
 
     if (args.source) |code| {
         const source_key = std.fmt.allocPrint(allocator, "ce-src-{s}", .{args.source_key orelse args.header}) catch "ce-src";
-        const content = sample_code_presenter.presenterAs(Msg, ctx, code, .{
+        const rendered = applySubstitutions(allocator, code, args.substitutions);
+        const content = sample_code_presenter.presenterAs(Msg, ctx, rendered, .{
             .key = source_key,
             .code = source_style,
             .padding = .{ 16, 0, 16, 16 },
